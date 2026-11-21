@@ -29,7 +29,7 @@ locals {
       os_type         = "ubuntu"
       ostemplate      = var.ostemplate
       cores           = 2
-      memory          = 2048
+      memory          = 4096
       swap            = 512
       disk_size       = "20G"
       storage         = "LVM_MAIN"
