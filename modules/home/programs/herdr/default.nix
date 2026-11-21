@@ -57,8 +57,9 @@
             "prefix+f"
           ];
           # naming with shift+n (tmux rename-session habit)
-          # move new-workspace off shift+n to alt+n, rename on shift+w (default) + shift+n
-          new_workspace = "prefix+alt+n";
+          # new workspace on w; rename on shift+w (default) + shift+n
+          new_workspace = "prefix+w"; # tmux-ish: w = new workspace
+          workspace_picker = "prefix+alt+w"; # default was prefix+w
           rename_workspace = [
             "prefix+shift+w"
             "prefix+shift+n"
