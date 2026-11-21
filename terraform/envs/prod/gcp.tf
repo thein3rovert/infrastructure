@@ -8,7 +8,7 @@ module "gcp_vm" {
   # Required
   project_id    = var.gcp_project_id
   zone          = var.gcp_zone
-  instance_name = var.gcp_instance_name
+  instance_name = "${var.gcp_instance_name}-${format("%02d", var.gcp_instance_index)}"
 
   # Machine config
   machine_type = var.gcp_machine_type
@@ -26,7 +26,7 @@ module "gcp_vm" {
   ssh_keys = local.gcp_ssh_keys
 
   # Tags and labels
-  tags   = var.gcp_tags
+  tags   = concat(var.gcp_tags, ["srv-prod-gcp-${format("%02d", var.gcp_instance_index)}"])
   labels = var.gcp_labels
 
   # Optional startup script
