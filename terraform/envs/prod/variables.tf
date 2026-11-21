@@ -152,13 +152,18 @@ variable "gcp_zone" {
 variable "gcp_instance_name" {
   type        = string
   description = "Name of the GCP VM instance"
-  default     = "prod-vm-01"
+  default     = "srv-prod"
+}
+
+variable "gcp_instance_index" {
+  type = number
+  default = 1
 }
 
 variable "gcp_machine_type" {
   type        = string
   description = "GCP machine type"
-  default     = "e2-medium"
+  default     = "e2-micro"
 }
 
 variable "gcp_boot_disk_image" {
@@ -191,11 +196,11 @@ variable "gcp_enable_external_ip" {
   default     = true
 }
 
-variable "gcp_ssh_keys" {
-  type        = string
-  description = "SSH public keys (format: username:ssh-rsa AAAAB3...)"
-  default     = ""
-}
+# variable "gcp_ssh_keys" {
+#   type        = string
+#   description = "SSH public keys (format: username:ssh-rsa AAAAB3...)"
+#   default     = ""
+# }
 
 variable "gcp_ssh_key_users" {
   type        = list(string)
