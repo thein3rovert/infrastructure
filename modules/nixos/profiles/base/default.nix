@@ -43,6 +43,7 @@
         # Clipboard for Wayland/X11 (opencode Ctrl+V image paste needs this in PATH)
         wl-clipboard
         xclip
+      ];
 
       # Variables needed by nix and nh
       variables = {

@@ -50,6 +50,9 @@ _: {
               pv
               fzf
               bat
+              # Clipboard (opencode image paste needs wl-paste in devShell PATH)
+              wl-clipboard
+              xclip
 
               # Networking tools
               nmap
