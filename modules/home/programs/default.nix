@@ -4,6 +4,7 @@
     ./direnv
     ./eza
     ./fzf
+    ./herdr
     ./tmux
     ./shell
     ./agent

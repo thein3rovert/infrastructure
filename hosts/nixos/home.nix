@@ -247,6 +247,7 @@ in
         # can call from arkadia instead
         programs.backlog-md.enable = true;
         programs.fzf.enable = true;
+        programs.herdr.enable = true;
 
         thein3rovert = {
           programs.apps.enable = true;

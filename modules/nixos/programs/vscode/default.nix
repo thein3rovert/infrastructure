@@ -52,6 +52,11 @@ in
         libkrb5
         util-linux
         glibc
+        wayland
+        libxkbcommon
+        xorg.libX11
+        xorg.libxcb
+        xorg.libXext
       ];
     })
 
@@ -68,6 +73,11 @@ in
           libkrb5
           util-linux
           glibc
+          wayland
+          libxkbcommon
+          xorg.libX11
+          xorg.libxcb
+          xorg.libXext
         ];
       }
     )

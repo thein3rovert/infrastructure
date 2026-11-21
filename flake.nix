@@ -96,6 +96,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Herdr - agent multiplexer (latest for popup support, nixpkgs still 0.7.3)
+    herdr = {
+      url = "github:herdrdev/herdr";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   nixConfig = {

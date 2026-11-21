@@ -63,6 +63,7 @@ in
 
       # Custom modules from modules/home/
       homeSetup.shell.enable = true;
+      homeSetup.programs.herdr.enable = true;
 
       # homeSetup.programs.agent = {
       #   enable = false;

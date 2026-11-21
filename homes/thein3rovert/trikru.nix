@@ -35,6 +35,10 @@
   # Tools installed outside nix (e.g. Hermes agent harness in ~/.local/bin)
   home.sessionPath = [ "$HOME/.local/bin" ];
 
+  # Herdr panes are non-login bash by default, so sessionPath never applied there.
+  # Login shells load .profile -> hm-session-vars.sh, which puts ~/.local/bin on PATH.
+  programs.herdr.settings.terminal.shell_mode = "login";
+
   # Override base stateVersion (base = "25.11", this host = "25.05")
   home.stateVersion = lib.mkForce "25.05";
 
