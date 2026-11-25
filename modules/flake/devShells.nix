@@ -1,4 +1,5 @@
-_: {
+{ inputs, ... }:
+{
   perSystem =
     {
       config,
@@ -12,6 +13,7 @@ _: {
         This means inputs'.foo.packages.default
         resolves to inputs.foo.packages.${system}.default
       */
+      system,
       inputs',
       self',
       ...
@@ -19,11 +21,13 @@ _: {
     {
       # ==============================
       #     Development Shells
-      /*
-             Recently moved from main
-             flake to flake-parts
-      */
       # ==============================
+
+      _module.args.pkgs = import inputs.nixpkgs {
+
+        inherit system;
+        config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "vault" ];
+      };
 
       devShells = {
         # Default development shell with all required tools
@@ -60,6 +64,9 @@ _: {
               # Cache building requirements
               python3
               python3Packages.wcwidth
+
+              # Secret Management
+              vault
             ])
             ++ [
               # Age secret management
@@ -70,6 +77,8 @@ _: {
 
           shellHook = ''
             echo "👋 Welcome to the nixos-config devShell!"
+
+            export VAULT_ADDR=http://vault.l.thein3rovert.com
           '';
         };
       };
