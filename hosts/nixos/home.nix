@@ -248,6 +248,7 @@ in
         programs.backlog-md.enable = true;
         programs.fzf.enable = true;
         programs.herdr.enable = true;
+        systemd.tailcat-inbox.enable = true;
 
         thein3rovert = {
           programs.apps.enable = true;

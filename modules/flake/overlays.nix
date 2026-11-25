@@ -23,7 +23,8 @@
         customPackages = import ../../pkgs { pkgs = final; };
       in
       {
-
+        # tailcat via flake input (pinned nixpkgs predates upstream tailcat 2026-08-31)
+        tailcat = self.inputs.tailcat.packages.${prev.system}.default;
         # Uncomment nixos-unstable-small (Breaking changes)
         # firefox-unstable = nixos-unstable-small.firefox;
 

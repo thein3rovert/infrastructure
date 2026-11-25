@@ -102,6 +102,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Tailcat - netcat over Tailscale data plane, no control plane
+    # NOTE: remove once nixpkgs pin includes tailcat (added upstream 2026-08-31)
+    tailcat = {
+      url = "github:tailscale/tailcat";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   nixConfig = {

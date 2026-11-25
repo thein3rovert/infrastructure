@@ -102,6 +102,7 @@ in
     iptables
     tcpdump
     cloudflared # Cloudflare tunnel
+    tailcat # Tailscale-less p2p transfer (via flake input overlay)
     # localsend # Local file sharing
     # cloudflare-warp
 
@@ -477,6 +478,7 @@ in
     # NOTE: Fix home-manager not showing on PATH
     packages = [ inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.default ];
     initialHashedPassword = "$6$rTNa.yDm.2BaIJwX$p4z.EvBm9cmpovrM9FmQ5jvWyNrpuem.894A9X0lKVu5nvJMkNUP0CF1X/7LjkCd0Lf4UUQf67bhagYwboGdB0";
+    linger = true; # keep tailcat-inbox user service running without login
   };
 
   # ================================
