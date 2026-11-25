@@ -77,8 +77,8 @@
 
           shellHook = ''
             echo "👋 Welcome to the nixos-config devShell!"
-
             export VAULT_ADDR=http://vault.l.thein3rovert.com
+            export GOOGLE_CREDENTIALS="$(vault kv get -field=infra-sa-main secret/gcp/service-account)"
           '';
         };
       };
