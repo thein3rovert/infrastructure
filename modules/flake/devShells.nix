@@ -73,6 +73,9 @@
               #     inputs'.agenix.packages.default
               # Clan CLI (NEW)
               inputs'.clan-core.packages.clan-cli
+              # Colmena CLI pinned to the locked flake input so the CLI
+              # and the hive library stay in sync
+              inputs'.colmena.packages.colmena
             ];
 
           shellHook = ''
