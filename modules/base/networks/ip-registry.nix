@@ -85,7 +85,7 @@ in
       url = "${config.homelab.ipRegistry.technitium.ip}:${toString config.homelab.ipRegistry.technitium.port}";
     };
     n8n = {
-      ip = hosts.emily.ip;
+      ip = hosts.monty.tailscaleIp;
       port = networkMap.n8n.port;
       url = "${config.homelab.ipRegistry.n8n.ip}:${toString config.homelab.ipRegistry.n8n.port}";
     };

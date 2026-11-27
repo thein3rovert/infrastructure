@@ -60,7 +60,7 @@ in
         # Automation
         # ============================================
         n8n = {
-          hostName = "emily";
+          hostName = "monty";
           port = ports.servicePorts.n8n;
           vHost = "n8n.${config.myDns.networkMap.name}";
         };

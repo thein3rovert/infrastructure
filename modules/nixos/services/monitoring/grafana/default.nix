@@ -244,7 +244,7 @@ in
           # Blackbox - Probes internal vHosts through nixos traefik.
           # Targets derive from networkMap so renames track automatically.
           # Complements uptime-kuma on bellamy (public) with internal-path coverage.
-          # NOTE: n8n excluded (service off); loki probed at /ready (no homepage).
+          # NOTE: loki probed at /ready (no homepage).
           {
             job_name = "blackbox-http";
             metrics_path = "/probe";
@@ -267,6 +267,7 @@ in
                     "linkding"
                     "kestra"
                     "dbpro-studio"
+                    "n8n"
                   ]
                   ++ [ "http://${config.myDns.networkMap.localNetworkMap.loki.vHost}/ready" ];
               }
