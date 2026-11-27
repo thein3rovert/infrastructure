@@ -78,6 +78,11 @@ in
         # MANUAL: fill in after first tailscale join (`tailscale ip -4`).
         tailscaleIp = "";
       };
+      monty = {
+        ip = "${ip-base}.107";
+        # MANUAL: fill in after first tailscale join (`tailscale ip -4`).
+        tailscaleIp = "";
+      };
       lexa = {
         ip = "10.10.10.7";
         tailscaleIp = "100.88.29.64";

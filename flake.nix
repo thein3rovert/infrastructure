@@ -211,6 +211,7 @@
             "roan" # lxc for all current container on emily
             "zeke" # lxc - technitium dns resolver
             "emori" # lxc - Forgejo Actions runner (HML-054)
+            "monty" # lxc - n8n automation (HML-061)
             # "vps-het-1"
             # "demo"
             # "wellsjaha"
@@ -511,6 +512,28 @@
               nixpkgs.system = "x86_64-linux";
               imports = [
                 ./hosts/emori
+                agenix.nixosModules.default
+                self.nixosModules.base
+                self.nixosModules.snippets
+                self.nixosModules.nixosOs
+              ];
+            };
+
+            # ---- Node: Monty [ lxc 107 ] ----
+            monty = {
+              deployment = {
+                targetHost = "192.168.0.107";
+                targetPort = 22;
+                targetUser = "root";
+                buildOnTarget = false;
+                tags = [
+                  "homelab"
+                  "automation"
+                ];
+              };
+              nixpkgs.system = "x86_64-linux";
+              imports = [
+                ./hosts/monty
                 agenix.nixosModules.default
                 self.nixosModules.base
                 self.nixosModules.snippets
