@@ -215,6 +215,7 @@ in
 
     profiles = {
       base.enable = true;
+      zram.enable = true;
       fonts = {
         enable = true;
         customFonts = [
