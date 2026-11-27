@@ -21,7 +21,9 @@ in
 
   config = lib.mkIf cfg.enable {
     systemd.tmpfiles.rules = [
-      "d /var/lib/n8n 0755 root root -"
+      # n8n runs as node (uid 1000) inside the container, so it must own
+      # the data dir or startup crashes with EACCES on .n8n/config.
+      "d /var/lib/n8n 0755 1000 1000 -"
     ];
 
     virtualisation.oci-containers.containers.n8n = {
