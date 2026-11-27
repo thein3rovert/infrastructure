@@ -52,6 +52,9 @@
     services = {
       tailscale.enable = true;
       n8n.enable = true;
+      # Local postgres backs n8n (secret's DB_HOST=localhost works
+      # because the container uses host networking).
+      postgresql.enable = true;
     };
   };
 

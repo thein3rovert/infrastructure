@@ -28,7 +28,10 @@ in
 
     virtualisation.oci-containers.containers.n8n = {
       image = "docker.io/n8nio/n8n:${cfg.imageTag}";
-      ports = [ "${toString port}:5678" ];
+      # Host networking (same as technitium on zeke): the container talks
+      # to host postgres via localhost, matching the secret's DB_HOST.
+      # Port mappings are invalid in host mode, so none here.
+      extraOptions = [ "--network=host" ];
       volumes = [
         "/var/lib/n8n:/home/node/.n8n"
       ];
