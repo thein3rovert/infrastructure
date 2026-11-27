@@ -80,8 +80,7 @@ in
       };
       monty = {
         ip = "${ip-base}.107";
-        # MANUAL: fill in after first tailscale join (`tailscale ip -4`).
-        tailscaleIp = "";
+        tailscaleIp = "100.125.216.94";
       };
       lexa = {
         ip = "10.10.10.7";

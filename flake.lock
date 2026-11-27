@@ -962,11 +962,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1795792132,
-        "narHash": "sha256-PbBp6UZdTswCKKA0a4gnIXaA5bEadpd95d1wq/GQNTA=",
+        "lastModified": 1795794329,
+        "narHash": "sha256-exOf5ohp2I4fjy+lZQTp1FQOF4UU2XloavQORtQDxGw=",
         "owner": "thein3rovert",
         "repo": "secret-vault",
-        "rev": "12f673c06ef7cd5cdd65992fb049a76520b1f540",
+        "rev": "f28758a974e19d25e3d8911c6e62363d150b291a",
         "type": "github"
       },
       "original": {
