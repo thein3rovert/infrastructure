@@ -78,7 +78,9 @@ locals {
       target_node     = "mount-weather"
       proxmox_host_ip = var.proxmox_nodes["mount-weather"].host_ip
       extra_tags      = ["n8n", "automation", "podman"]
-      enable_fuse     = true
+      # NOTE: token API user can't set fuse=1 (root@pam only);
+      # zeke/emori run podman fine without it (HML-061)
+      enable_fuse     = false
     }
     github-runner = {
       vmid            = 120
