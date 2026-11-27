@@ -37,6 +37,9 @@ in
       ];
       environment = {
         N8N_PORT = "5678";
+        # Node 26 binds IPv6-only by default; Traefik dials the
+        # tailscale IPv4 address, so force an IPv4 listener.
+        N8N_LISTEN_ADDRESS = "0.0.0.0";
         N8N_HOST = vHost;
         N8N_PROTOCOL = "https";
         WEBHOOK_URL = "https://${vHost}";
