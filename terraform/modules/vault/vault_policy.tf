@@ -8,7 +8,7 @@ EOT
 }
 
 resource "vault_policy" "rotation_reader" {
-  name = "rotation-reader"
+  name   = "rotation-reader"
   policy = <<EOT
 path "secret/data/gpc/*" { capabilities = ["read"] }
 path "secret/data/gcp/*" { capabilities = ["read"] }
@@ -26,13 +26,34 @@ EOT
 }
 
 resource "vault_policy" "rotation_writer" {
-  name = "rotation-writer"
+  name   = "rotation-writer"
   policy = <<EOT
 path "secret/data/gcp/*" {
   capabilities = ["create", "read", "update"]
 }
 path "secret/metadata/gcp/*" {
   capabilities = ["read", "list"]
+}
+EOT
+}
+
+resource "vault_policy" "cloudflare_read" {
+  name   = "cloudflare-read"
+  policy = <<EOT
+path "secret/data/cloudflare" {
+  capabilities = ["read"]
+}
+EOT
+}
+
+resource "vault_policy" "uptime_read" {
+  name   = "uptime-read"
+  policy = <<EOT
+path "secret/data/uptime-kuma" {
+  capabilities = ["read"]
+}
+path "secret/data/database" {
+  capabilities = ["read"]
 }
 EOT
 }
