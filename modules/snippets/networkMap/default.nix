@@ -259,6 +259,11 @@ in
           port = ports.containerPorts.kaneo;
           vHost = "kaneo.${config.myDns.networkMap.name}";
         };
+        voice-diary = {
+          hostName = "roan";
+          port = ports.containerPorts.voice-diary;
+          vHost = "voice-diary.${config.myDns.networkMap.name}";
+        };
       };
     };
   };

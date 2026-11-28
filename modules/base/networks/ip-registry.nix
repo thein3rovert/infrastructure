@@ -154,6 +154,11 @@ in
       port = networkMap.kaneo.port;
       url = "${config.homelab.ipRegistry.kaneo.ip}:${toString config.homelab.ipRegistry.kaneo.port}";
     };
+    voice-diary = {
+      ip = hosts.roan.tailscaleIp;
+      port = networkMap.voice-diary.port;
+      url = "${config.homelab.ipRegistry.voice-diary.ip}:${toString config.homelab.ipRegistry.voice-diary.port}";
+    };
 
     # ============================================
     # Tailscale Services

@@ -89,6 +89,7 @@ in
       dockhand = 3000;
       say-cheese = 7070;
       fossflow = 8087;
+      voice-diary = 8095;
       ad-guard = 3000;
       glance = 8280;
       # Automation
