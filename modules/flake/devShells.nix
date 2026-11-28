@@ -81,7 +81,11 @@
           shellHook = ''
             echo "👋 Welcome to the nixos-config devShell!"
             export VAULT_ADDR=http://vault.l.thein3rovert.com
-            export GOOGLE_CREDENTIALS="$(vault kv get -field=infra-sa-main secret/gcp/service-account)"
+            if vault token lookup >/dev/null 2>&1; then
+              export GOOGLE_CREDENTIALS="$(vault kv get -field=infra-sa-main secret/gcp/service-account)"
+            else
+              echo "vault not logged in — run: vault login -method=userpass username=thein3rovert"
+            fi
           '';
         };
       };
