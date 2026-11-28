@@ -80,7 +80,7 @@ locals {
       extra_tags      = ["n8n", "automation", "podman"]
       # NOTE: token API user can't set fuse=1 (root@pam only);
       # zeke/emori run podman fine without it (HML-061)
-      enable_fuse     = false
+      enable_fuse = false
     }
     github-runner = {
       vmid            = 120

@@ -156,7 +156,7 @@ variable "gcp_instance_name" {
 }
 
 variable "gcp_instance_index" {
-  type = number
+  type    = number
   default = 1
 }
 
