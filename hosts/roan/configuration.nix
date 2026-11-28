@@ -69,6 +69,7 @@
       termix.enable = true;
       kaneo.enable = true;
       dbpro-studio.enable = true;
+      voice-diary.enable = true;
       # Nightblood NFS is retired. Keep backup data, but do not run jobs
       # against missing sources or block Roan startup on that share.
       zerobyte.enable = false;

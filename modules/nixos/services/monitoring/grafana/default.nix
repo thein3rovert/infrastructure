@@ -268,6 +268,7 @@ in
                     "kestra"
                     "dbpro-studio"
                     "n8n"
+                    "voice-diary"
                   ]
                   ++ [ "http://${config.myDns.networkMap.localNetworkMap.loki.vHost}/ready" ];
               }

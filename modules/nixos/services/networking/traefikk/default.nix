@@ -30,6 +30,9 @@
         entryPoints = {
           web = {
             address = ":80";
+            # HML-064: voice-diary uploads (up to 200MB over slow links) can
+            # take far longer than Traefik's 60s default read timeout.
+            transport.respondingTimeouts.readTimeout = "1h";
           };
           websecure = {
             address = ":443";
@@ -111,6 +114,9 @@
           services.kaneo.loadBalancer.servers = [
             { url = "http://${config.homelab.ipRegistry.kaneo.url}/"; }
           ];
+          services.voice-diary.loadBalancer.servers = [
+            { url = "http://${config.homelab.ipRegistry.voice-diary.url}/"; }
+          ];
 
           # Monitoring
           services.grafana.loadBalancer.servers = [
@@ -160,6 +166,11 @@
             kaneo = {
               rule = "Host(`${config.myDns.networkMap.localNetworkMap.kaneo.vHost}`)";
               service = "kaneo";
+              entryPoints = [ "web" ];
+            };
+            voice-diary = {
+              rule = "Host(`${config.myDns.networkMap.localNetworkMap.voice-diary.vHost}`)";
+              service = "voice-diary";
               entryPoints = [ "web" ];
             };
             termix = {

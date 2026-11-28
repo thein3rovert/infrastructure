@@ -8,5 +8,6 @@
     ./say-cheese
     ./fossflow
     ./termix
+    ./voice-diary
   ];
 }
