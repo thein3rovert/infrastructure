@@ -10,3 +10,8 @@ variable "approle_secret_id" {
   type      = string
   sensitive = true
 }
+
+variable "userpass_password" {
+  type      = string
+  sensitive = true
+}
