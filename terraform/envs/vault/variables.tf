@@ -7,6 +7,6 @@ variable "vault_token" {
 }
 
 variable "proxmox_secret" {
-  type = map(string)
+  type      = map(string)
   sensitive = true
 }
