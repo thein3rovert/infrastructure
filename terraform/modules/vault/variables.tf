@@ -1,5 +1,2 @@
-variable "proxmox_secret" {
-  type = map(string)
-  sensitive = true
-}
-
+# No variables needed - Vault owns all secret values.
+# This module only manages mounts + policies.
