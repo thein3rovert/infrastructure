@@ -1,6 +1,7 @@
 { ... }:
 {
   imports = [
+    ../theme
     ./apps
     ./cli
     ./zsh
