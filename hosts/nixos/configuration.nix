@@ -32,6 +32,13 @@ in
   ];
   # NOTE: Bootloader config is handled in the config/ folder
 
+  # Realtek RTL8852BE (rtw89) Wi-Fi: turn off PCIe ASPM and driver power
+  # saving, which make this card slow and unstable on Linux.
+  boot.extraModprobeConfig = ''
+    options rtw89_pci disable_aspm_l1=y disable_aspm_l1ss=y
+    options rtw89_core disable_ps_mode=y
+  '';
+
   # ================================
   #        CONSOLE SETUP
   # ================================
@@ -282,7 +289,10 @@ in
     services = {
       opencode-web = {
         enable = true;
-        hostname = "0.0.0.0"; # listen on all interfaces so podman containers can reach it via host.containers.internal
+        # Tailscale-only: bind to the tailnet address. LAN/podman-dev
+        # containers can no longer reach :4097 via host.containers.internal
+        # (LifeOS prod uses the dedicated :4098 service, unaffected).
+        hostname = config.homelab.ipAddresses.nixos.tailscaleIp;
       };
       syncthing = {
         enable = true;
