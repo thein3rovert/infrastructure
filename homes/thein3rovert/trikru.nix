@@ -51,17 +51,16 @@
     vaultPath = "/home/thein3rovert/vault/thein3rovert-brain";
   };
 
-  # Enable Opencode Web Interface
-  homeSetup.systemd.opencode-web = {
-    enable = true;
-    port = 3000;
-    hostname = "0.0.0.0";
-  };
+  # Opencode Web Interface disabled on trikru: the canonical OpenCode
+  # server runs on nixos (:4097, tailscale-only). No local opencode
+  # binary on trikru either (see homeSetup.programs.opencode below).
+  homeSetup.systemd.opencode-web.enable = false;
 
   homeSetup.programs = {
     # Main opencode config
     opencode = {
-      enable = true;
+      # Disabled: binary removed from trikru; use the nixos server instead.
+      enable = false;
       extraSettings = {
         provider = {
           opencode-go = {
