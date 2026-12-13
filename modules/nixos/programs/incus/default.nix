@@ -6,9 +6,6 @@
   ...
 }:
 let
-  # Incus feature line from a dedicated, newer nixpkgs pin (flake input
-  # `nixpkgs-incus`). Temporary: drop the input and use `pkgs.incus` once the
-  # main nixpkgs pin is updated. Upgrades migrate the Incus DB one-way.
   incusPkgs = inputs.nixpkgs-incus.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
   /*
@@ -130,11 +127,7 @@ in
             };
           }
 
-          # ---- Profile 3: OpenShell learning VM ----
-          # Spec for an Ubuntu 24.04 VM that hosts the OpenShell gateway with the
-          # Docker driver. Incus preseed cannot declare instances, so launch with:
-          #   incus launch images:ubuntu/noble/cloud openshell --vm --profile openshell
-          # cloud-init installs Docker only; OpenShell is installed by hand.
+          # ---- Profile 3: OpenShell VM ----
           {
             name = "openshell";
             description = "OpenShell sandbox host VM (Ubuntu 24.04 + Docker)";
