@@ -55,6 +55,12 @@
     # Main nixpkgs repository (unstable channel)
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Newer nixpkgs used ONLY for the Incus package on host `nixos`
+    # (feature line, e.g. 7.7.0) without moving the rest of the system.
+    # NOTE: temporary - remove once the main `nixpkgs` pin is updated and
+    # `virtualisation.incus.package = pkgs.incus` gives the same version.
+    nixpkgs-incus.url = "github:nixos/nixpkgs/nixos-unstable";
+
     # Smaller unstable channel for faster updates
     # INFO: Breaking changes removing for now
     # nixpkgs-unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
