@@ -3,7 +3,7 @@
 # ====================================
 # VMID doubles as the IP octet (192.168.0.<vmid>).
 # VMIDs in use: 51 finn, 101 becca, 102 trikru, 103 roan, 104 emori,
-#               105 nightblood, 106 zeke, 107 monty, 111 raven, 112 lincoln, 113 octavia,
+#               105 sbx (ex-nightblood), 106 zeke, 107 monty, 111 raven, 112 lincoln, 113 octavia,
 #               114 indra, 120 github-runner.
 # Free: 108, 109, 110 ...
 locals {
@@ -158,21 +158,16 @@ locals {
       extra_tags     = ["kestra", "worker", "docker"]
       description    = "Kestra persistent worker with Docker for ephemeral CI jobs"
     }
-    nightblood = {
-      vmid           = 105
-      clone_template = "ubuntu-cloud-template"
+    sbx = {
+      vmid           = 105 # reuses former nightblood VMID
+      clone_template = "ubuntu-22.04-cloud"
       kvm_enabled    = true
-      agent_enabled  = true # live state has agent=1/kvm=true (pre-existing drift from defaults)
-      cores          = 1
-      memory         = 1024
-      disk_size      = "8G"
-      target_node    = var.proxmox_placements["nfs_storage"]
-      extra_tags     = ["nfs", "storage", "ubuntu"]
-      description    = "Ubuntu NFS storage VM"
-      data_disk = {
-        size    = "100G"
-        storage = "LVM_MAIN"
-      }
+      agent_enabled  = true
+      cores          = 2
+      memory         = 4096
+      disk_size      = "30G"
+      extra_tags     = ["docker", "sandbox", "ephemeral", "agent", "ubuntu"]
+      description    = "Docker sandbox VM for ephemeral agent workloads (repurposed from nightblood NFS VM)"
     }
   }
 }
