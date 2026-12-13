@@ -2,9 +2,14 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 let
+  # Incus feature line from a dedicated, newer nixpkgs pin (flake input
+  # `nixpkgs-incus`). Temporary: drop the input and use `pkgs.incus` once the
+  # main nixpkgs pin is updated. Upgrades migrate the Incus DB one-way.
+  incusPkgs = inputs.nixpkgs-incus.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
   /*
      WARNING: When ever the config is broken, it requires we restart the preseed manually
@@ -26,6 +31,7 @@ in
   config = lib.mkIf cfg.enable {
     virtualisation.incus = {
       enable = true;
+      package = incusPkgs.incus;
       ui.enable = true;
 
       preseed = {
