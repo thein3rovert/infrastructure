@@ -123,6 +123,44 @@ in
               };
             };
           }
+
+          # ---- Profile 3: OpenShell learning VM ----
+          # Spec for an Ubuntu 24.04 VM that hosts the OpenShell gateway with the
+          # Docker driver. Incus preseed cannot declare instances, so launch with:
+          #   incus launch images:ubuntu/noble/cloud openshell --vm --profile openshell
+          # cloud-init installs Docker only; OpenShell is installed by hand.
+          {
+            name = "openshell";
+            description = "OpenShell sandbox host VM (Ubuntu 24.04 + Docker)";
+            config = {
+              "limits.cpu" = "2";
+              "limits.memory" = "4GiB";
+              "cloud-init.user-data" = ''
+                #cloud-config
+                package_update: true
+                packages:
+                  - ca-certificates
+                  - curl
+                runcmd:
+                  - curl -fsSL https://get.docker.com | sh
+                  - usermod -aG docker ubuntu
+                  - loginctl enable-linger ubuntu
+              '';
+            };
+            devices = {
+              root = {
+                type = "disk";
+                pool = "default";
+                path = "/";
+                size = "40GiB";
+              };
+              eth0 = {
+                name = "eth0";
+                type = "nic";
+                network = "incusbr0";
+              };
+            };
+          }
           # INFO: Holding off on configuring bridge as Ethernet interface
           # is currently down( Live Ethernate Cable needed)
 
