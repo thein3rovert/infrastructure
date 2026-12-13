@@ -3,7 +3,7 @@
 # ====================================
 # VMID doubles as the IP octet (192.168.0.<vmid>).
 # VMIDs in use: 51 finn, 101 becca, 102 trikru, 103 roan, 104 emori,
-#               105 sbx (ex-nightblood), 106 zeke, 107 monty, 111 raven, 112 lincoln, 113 octavia,
+#               105 nightblood (Docker sbx CLI sandbox host), 106 zeke, 107 monty, 111 raven, 112 lincoln, 113 octavia,
 #               114 indra, 120 github-runner.
 # Free: 108, 109, 110 ...
 locals {
@@ -158,7 +158,9 @@ locals {
       extra_tags     = ["kestra", "worker", "docker"]
       description    = "Kestra persistent worker with Docker for ephemeral CI jobs"
     }
-    sbx = {
+    # Key IS the hostname (proxmox_vm.tf: hostname = try(each.value.hostname, each.key)) — no hostname field needed.
+    # clone_template stays ubuntu-22.04-cloud for now; live VM upgraded in-guest 22.04 -> 24.04 (Dec 2026).
+    nightblood = {
       vmid           = 105 # reuses former nightblood VMID
       clone_template = "ubuntu-22.04-cloud"
       kvm_enabled    = true
@@ -167,7 +169,7 @@ locals {
       memory         = 4096
       disk_size      = "30G"
       extra_tags     = ["docker", "sandbox", "ephemeral", "agent", "ubuntu"]
-      description    = "Docker sandbox VM for ephemeral agent workloads (repurposed from nightblood NFS VM)"
+      description    = "Docker sbx CLI sandbox host for ephemeral agent workloads (VM renamed sbx -> nightblood Dec 2026; plain Docker removed, Docker Sandboxes CLI used)"
     }
   }
 }
