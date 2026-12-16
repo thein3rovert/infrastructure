@@ -264,6 +264,15 @@ in
           port = ports.containerPorts.voice-diary;
           vHost = "voice-diary.${config.myDns.networkMap.name}";
         };
+
+        # ============================================
+        # AI Agents
+        # ============================================
+        hermes = {
+          hostName = "trikru";
+          port = ports.servicePorts.hermes;
+          vHost = "hermes.${config.myDns.networkMap.name}";
+        };
       };
     };
   };

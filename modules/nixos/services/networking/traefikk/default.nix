@@ -117,6 +117,9 @@
           services.voice-diary.loadBalancer.servers = [
             { url = "http://${config.homelab.ipRegistry.voice-diary.url}/"; }
           ];
+          services.hermes.loadBalancer.servers = [
+            { url = "http://${config.homelab.ipRegistry.hermes.url}/"; }
+          ];
 
           # Monitoring
           services.grafana.loadBalancer.servers = [
@@ -171,6 +174,11 @@
             voice-diary = {
               rule = "Host(`${config.myDns.networkMap.localNetworkMap.voice-diary.vHost}`)";
               service = "voice-diary";
+              entryPoints = [ "web" ];
+            };
+            hermes = {
+              rule = "Host(`${config.myDns.networkMap.localNetworkMap.hermes.vHost}`)";
+              service = "hermes";
               entryPoints = [ "web" ];
             };
             termix = {

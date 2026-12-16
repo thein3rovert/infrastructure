@@ -159,6 +159,11 @@ in
       port = networkMap.voice-diary.port;
       url = "${config.homelab.ipRegistry.voice-diary.ip}:${toString config.homelab.ipRegistry.voice-diary.port}";
     };
+    hermes = {
+      ip = hosts.trikru.tailscaleIp;
+      port = networkMap.hermes.port;
+      url = "${config.homelab.ipRegistry.hermes.ip}:${toString config.homelab.ipRegistry.hermes.port}";
+    };
 
     # ============================================
     # Tailscale Services

@@ -122,6 +122,9 @@ in
       forgejo = 3002;
       n8n = 5678;
 
+      # AI Agents
+      hermes = 9120;
+
       # Storage
       syncthing = 8384;
 
