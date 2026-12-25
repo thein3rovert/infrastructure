@@ -66,3 +66,15 @@ path "*" {
 }
 EOT
 }
+
+# Kestra flows on marcus (backups, tailscale rotation, k3s ops) read these at
+# runtime through the kestra AppRole. Read-only; values are managed in Vault.
+resource "vault_policy" "kestra_reader" {
+  name   = "kestra-reader"
+  policy = <<EOT
+path "secret/data/ansible" { capabilities = ["read"] }
+path "secret/data/ssh" { capabilities = ["read"] }
+path "secret/data/gcp/*" { capabilities = ["read"] }
+path "secret/data/s3" { capabilities = ["read"] }
+EOT
+}

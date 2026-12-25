@@ -7,11 +7,12 @@ Env entry: `terraform/envs/vault/` (GCS backend, AppRole login via `terraform-va
 ## What it manages
 
 - `vault_mounts.tf` — `secret/` KVv2 mount
-- `vault_policy.tf` — `admin, proxmox-read, cloudflare-read, uptime-read, rotation-reader/writer`
+- `vault_policy.tf` — `admin, proxmox-read, cloudflare-read, uptime-read, rotation-reader/writer, kestra-reader`
 - `auth_approle.tf` — `approle/` backend + roles:
   - `terraform-dev` → `proxmox-read`
   - `terraform-prod` → `proxmox-read, cloudflare-read, uptime-read`
   - `terraform-vault-admin` → `admin` (manages Vault itself)
+  - `kestra` → `kestra-reader` (Kestra flows log in per task; SecretID in Kestra KV `ops`, bound to marcus 100.94.20.21)
 - `auth_userpass.tf` — `userpass/` backend + user `thein3rovert` → `admin` (daily UI/CLI)
 
 ## Add one more policy
