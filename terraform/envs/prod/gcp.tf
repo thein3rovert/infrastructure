@@ -84,6 +84,25 @@ resource "google_secret_manager_secret_iam_member" "tailscale_rotation_accessor"
   member    = "serviceAccount:${module.tailscale_rotation_sa.email}"
 }
 
+# The rotation job keeps its lock and current-key tracking in the secret's
+# labels, which needs secretmanager.secrets.update. The only built-in role
+# with it is secretmanager.admin (delete, setIamPolicy), so use a custom
+# role with that single permission, bound to this one secret.
+resource "google_project_iam_custom_role" "secret_label_writer" {
+  project     = var.gcp_project_id
+  role_id     = "secretLabelWriter"
+  title       = "Secret label writer"
+  description = "Update secret metadata (labels) only. Used by the tailscale key rotation."
+  permissions = ["secretmanager.secrets.update"]
+}
+
+resource "google_secret_manager_secret_iam_member" "tailscale_rotation_label_writer" {
+  project   = var.gcp_project_id
+  secret_id = "tailscale-authkey"
+  role      = google_project_iam_custom_role.secret_label_writer.id
+  member    = "serviceAccount:${module.tailscale_rotation_sa.email}"
+}
+
 # ====================================
 #       GCP | STORAGE BUCKET (Infrastructure)
 # ====================================
