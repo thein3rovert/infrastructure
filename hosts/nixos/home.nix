@@ -252,6 +252,7 @@ in
 
         thein3rovert = {
           # Curated theme preset: "tokyo-night" | "gruvbox-dark" | "gruvbox-hard" | "catppuccin-mocha" | "darkmatter" | "ardoise"
+          theme.enable = true;
           theme.preset = "ardoise";
           programs.apps.enable = true;
           programs.cli.enable = true;

@@ -752,6 +752,10 @@ disabled_colors=#ff6c7086, #ff313244, #ff45475a, #ff313244, #ff11111b, #ff181825
 in
 {
   options.homeSetup.thein3rovert.theme = {
+    # Off by default so headless hosts (marcus, lexa) don't get theme-switch,
+    # matugen and the per-preset files. The palette stays available either way.
+    enable = lib.mkEnableOption "theme-switch tooling and per-preset theme files for thein3rovert";
+
     preset = lib.mkOption {
       type = lib.types.enum (builtins.attrNames presets);
       default = "tokyo-night";
@@ -765,9 +769,9 @@ in
     };
   };
 
-  config = {
-    homeSetup.thein3rovert.theme.palette = palette;
-
+  config = lib.mkMerge [
+  { homeSetup.thein3rovert.theme.palette = palette; }
+  (lib.mkIf config.homeSetup.thein3rovert.theme.enable {
     # `theme-switch [preset]` cycles/switches the preset, rebuilds, and
     # refreshes running apps. Bound to SUPER+SHIFT+T in the live Hyprland
     # config (opens it in a terminal so the sudo prompt is visible).
@@ -863,5 +867,6 @@ in
         '';
       };
 
-  };
+  })
+  ];
 }

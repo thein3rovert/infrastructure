@@ -63,7 +63,7 @@ in
 
       # Custom modules from modules/home/
       homeSetup.shell.enable = true;
-      homeSetup.programs.herdr.enable = true;
+      # herdr is enabled per host (trikru, nixos); headless NixOS hosts don't need it.
 
       # homeSetup.programs.agent = {
       #   enable = false;
