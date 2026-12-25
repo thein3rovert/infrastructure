@@ -94,6 +94,10 @@ in
       glance = 8280;
       # Automation
       kestra = 8090;
+      # Kestra component /health (8081 inside each container), for Uptime Kuma
+      kestra-controller-health = 8091;
+      kestra-executor-health = 8092;
+      kestra-scheduler-health = 8093;
       kaneo = 5173;
 
       # SSH Management
