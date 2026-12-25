@@ -16,9 +16,22 @@ resource "google_secret_manager_secret" "secret" {
   replication {
     auto {} # Single implicit location — stays within Always Free
   }
+
+  # The tailscale key rotation job writes its tracking labels here; Terraform
+  # must not strip them on the next apply.
+  lifecycle {
+    ignore_changes = [labels]
+  }
 }
 
+# Terraform seeds the first version only. After that the rotation job owns
+# the value: a stale secret_data in tfvars once pushed a dead key over the
+# rotated one (2026-12-13), breaking node re-auth.
 resource "google_secret_manager_secret_version" "secret_version" {
   secret      = google_secret_manager_secret.secret.id
   secret_data = var.secret_data
+
+  lifecycle {
+    ignore_changes = [secret_data]
+  }
 }
