@@ -75,6 +75,15 @@ resource "google_secret_manager_secret_iam_member" "tailscale_rotation_version_m
   member    = "serviceAccount:${module.tailscale_rotation_sa.email}"
 }
 
+# Node re-auth (playbooks key-rotation.yml) reads the latest key back out.
+# secretVersionManager can add/disable versions but not read their payload.
+resource "google_secret_manager_secret_iam_member" "tailscale_rotation_accessor" {
+  project   = var.gcp_project_id
+  secret_id = "tailscale-authkey"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${module.tailscale_rotation_sa.email}"
+}
+
 # ====================================
 #       GCP | STORAGE BUCKET (Infrastructure)
 # ====================================
