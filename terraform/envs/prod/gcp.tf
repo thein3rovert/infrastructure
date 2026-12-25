@@ -86,20 +86,13 @@ resource "google_secret_manager_secret_iam_member" "tailscale_rotation_accessor"
 
 # The rotation job keeps its lock and current-key tracking in the secret's
 # labels, which needs secretmanager.secrets.update. The only built-in role
-# with it is secretmanager.admin (delete, setIamPolicy), so use a custom
-# role with that single permission, bound to this one secret.
-resource "google_project_iam_custom_role" "secret_label_writer" {
-  project     = var.gcp_project_id
-  role_id     = "secretLabelWriter"
-  title       = "Secret label writer"
-  description = "Update secret metadata (labels) only. Used by the tailscale key rotation."
-  permissions = ["secretmanager.secrets.update"]
-}
-
+# with it is secretmanager.admin. A custom role with just that permission
+# would be narrower, but the Terraform identity can't manage custom roles.
+# Bound on this one secret only.
 resource "google_secret_manager_secret_iam_member" "tailscale_rotation_label_writer" {
   project   = var.gcp_project_id
   secret_id = "tailscale-authkey"
-  role      = google_project_iam_custom_role.secret_label_writer.id
+  role      = "roles/secretmanager.admin"
   member    = "serviceAccount:${module.tailscale_rotation_sa.email}"
 }
 
