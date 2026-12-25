@@ -85,7 +85,7 @@ tasks:
             --tags key-rotation
             -e rotation_dry_run=false
             -e rotation_reauth_enabled=true
-            -e rotation_reauth_targets=srv-prod-01,indra,lincoln,raven,octavia
+            -e rotation_reauth_targets=srv-prod-01,indra,lincoln,raven,octavia,github-runner
             -e rotation_discord_webhook="{{ kv('DISCORD_WEBHOOK', 'ops.monitoring') }}"
             -e rotation_script_path={{workingDir}}/infra/jobs/tailscale-key-rotation/src/rotate.py
             -e rotation_gcp_project={{ kv('GCP_PROJECT_ID') }}
