@@ -20,10 +20,6 @@ tasks:
     tasks:
       - id: clone_repos
         type: io.kestra.plugin.scripts.shell.Commands
-        retry:
-          type: constant
-          maxAttempts: 3
-          interval: PT30S
         taskRunner:
           type: io.kestra.plugin.scripts.runner.docker.Docker
           image: willhallonline/ansible:latest
@@ -36,10 +32,6 @@ tasks:
 
       - id: run_rotation
         type: io.kestra.plugin.scripts.shell.Commands
-        retry:
-          type: constant
-          maxAttempts: 3
-          interval: PT30S
         taskRunner:
           type: io.kestra.plugin.scripts.runner.docker.Docker
           image: willhallonline/ansible:latest
