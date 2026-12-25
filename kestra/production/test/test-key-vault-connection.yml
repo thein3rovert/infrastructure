@@ -4,8 +4,7 @@ namespace: ops
 description: Test HashiCorp Vault and S3 connectivity
 
 variables:
-  vault_address: "{{ kv('VAULT_ADDR') }}"
-  vault_token: "{{ kv('VAULT_TOKEN') }}"
+  vault_address: "http://100.92.136.66:8200"  # direct: Traefik would break the marcus-bound token
   s3_bucket: "thein3rovert-bucket"
   s3_endpoint: "{{ kv('S3_ENDPOINT_URL') }}"
   aws_region: "garage"
@@ -18,9 +17,15 @@ tasks:
       image: alpine:latest
     env:
       VAULT_ADDR: "{{ vars.vault_address }}"
-      VAULT_TOKEN: "{{ vars.vault_token }}"
+      VAULT_ROLE_ID: "{{ kv('VAULT_ROLE_ID') }}"
+      VAULT_SECRET_ID: "{{ kv('VAULT_SECRET_ID') }}"
     beforeCommands:
       - apk add --no-cache curl jq
+      - >-
+        VAULT_TOKEN=$(curl -sf -X POST
+        --data "{\"role_id\":\"$VAULT_ROLE_ID\",\"secret_id\":\"$VAULT_SECRET_ID\"}"
+        http://100.92.136.66:8200/v1/auth/approle/login | jq -er .auth.client_token)
+        || { echo "Vault AppRole login failed" >&2; exit 1; }; export VAULT_TOKEN
     commands:
       - |
         echo "=== Testing Vault Connectivity ==="
@@ -67,12 +72,18 @@ tasks:
       image: amazon/aws-cli:latest
     env:
       VAULT_ADDR: "{{ vars.vault_address }}"
-      VAULT_TOKEN: "{{ vars.vault_token }}"
+      VAULT_ROLE_ID: "{{ kv('VAULT_ROLE_ID') }}"
+      VAULT_SECRET_ID: "{{ kv('VAULT_SECRET_ID') }}"
       S3_ENDPOINT: "{{ vars.s3_endpoint }}"
       S3_BUCKET: "{{ vars.s3_bucket }}"
       AWS_REGION: "{{ vars.aws_region }}"
     beforeCommands:
       - yum install -y jq
+      - >-
+        VAULT_TOKEN=$(curl -sf -X POST
+        --data "{\"role_id\":\"$VAULT_ROLE_ID\",\"secret_id\":\"$VAULT_SECRET_ID\"}"
+        http://100.92.136.66:8200/v1/auth/approle/login | jq -er .auth.client_token)
+        || { echo "Vault AppRole login failed" >&2; exit 1; }; export VAULT_TOKEN
     commands:
       - |
         echo "=== Testing S3 Connectivity ==="
