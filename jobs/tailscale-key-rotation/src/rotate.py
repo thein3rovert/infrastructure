@@ -223,13 +223,17 @@ class SecretStore:
     def _parent(self) -> str:
         return f"projects/{self.cfg.gcp_project}/secrets/{self.cfg.secret_id}"
 
+    # Rotation state (lock, current key id/expiry) lives in the secret's
+    # annotations, not labels: label values only allow [a-z0-9_-], so
+    # timestamps and mixed-case key ids were rejected with 400 Invalid field.
+    # The method names are kept from when this used labels.
     def get_labels(self) -> dict:
         sm = self._api()
         try:
             if self._client is not None:
                 return dict(self._client.get_labels())
             secret = sm.SecretManagerServiceClient().get_secret(request={"name": self._parent()})
-            return dict(secret.labels)
+            return dict(secret.annotations)
         except Exception as exc:
             raise SecretManagerError(f"read secret metadata failed: {exc}") from exc
 
@@ -241,11 +245,11 @@ class SecretStore:
                 return
             client = sm.SecretManagerServiceClient()
             client.update_secret(request={
-                "secret": {"name": self._parent(), "labels": labels},
-                "update_mask": {"paths": ["labels"]},
+                "secret": {"name": self._parent(), "annotations": labels},
+                "update_mask": {"paths": ["annotations"]},
             })
         except Exception as exc:
-            raise SecretManagerError(f"update secret labels failed: {exc}") from exc
+            raise SecretManagerError(f"update secret annotations failed: {exc}") from exc
 
     def add_version(self, payload: bytes) -> str:
         sm = self._api()

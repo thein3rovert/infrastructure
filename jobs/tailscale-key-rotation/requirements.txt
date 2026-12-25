@@ -1,2 +1,2 @@
-google-cloud-secret-manager>=2.16,<3
+google-cloud-secret-manager>=2.17,<3  # 2.17 added secret annotations
 pytest>=8

@@ -17,10 +17,10 @@ resource "google_secret_manager_secret" "secret" {
     auto {} # Single implicit location — stays within Always Free
   }
 
-  # The tailscale key rotation job writes its tracking labels here; Terraform
-  # must not strip them on the next apply.
+  # The tailscale key rotation job keeps its lock and tracking state in
+  # annotations; Terraform must not strip them on the next apply.
   lifecycle {
-    ignore_changes = [labels]
+    ignore_changes = [annotations]
   }
 }
 
