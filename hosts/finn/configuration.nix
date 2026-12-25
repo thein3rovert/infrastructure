@@ -69,6 +69,13 @@
     allowedTCPPorts = [ 53 ];
     allowedUDPPorts = [ 53 ];
   };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 7d";
+  };
+  nix.settings.auto-optimise-store = true;
+
   nix.settings = {
     sandbox = false;
     trusted-users = [
