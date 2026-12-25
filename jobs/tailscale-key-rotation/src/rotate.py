@@ -287,9 +287,31 @@ class KeyState:
     source: str  # label | api-match | unknown
 
 
-def find_current(labels: dict, keys: list[dict]) -> KeyState:
-    """Resolve the tracked key: label id first, else newest reusable match."""
+def key_id_from_payload(payload: bytes | str) -> str:
+    """Key id from a stored 'tskey-auth-<id>-<secret>' value; never returns the secret."""
+    text = payload.decode() if isinstance(payload, bytes) else str(payload)
+    parts = text.strip().split("-")
+    if len(parts) >= 4 and parts[0] == "tskey" and parts[1] == "auth":
+        return parts[2]
+    return ""
+
+
+def find_current(labels: dict, keys: list[dict], stored_id: str = "") -> KeyState:
+    """Resolve the tracked key.
+
+    The key stored in Secret Manager is what nodes re-auth with, so its id wins.
+    If Tailscale no longer knows that id (deleted, revoked, or a stale value was
+    written over it), the stored key is dead: report it as expiring now so the
+    job rotates instead of watching some other key. Then the tracking label,
+    then the newest *auth* key (API access tokens also expire but are not auth
+    keys).
+    """
     by_id = {k.get("id"): k for k in keys if isinstance(k, dict) and k.get("id")}
+    if stored_id:
+        meta = by_id.get(stored_id)
+        if meta is None:
+            return KeyState(stored_id, _now(), "stored-missing")
+        return KeyState(stored_id, _safe_expiry(meta), "stored")
     labelled = (labels.get(LABEL_CURRENT_ID) or "").strip()
     if labelled:
         meta = by_id.get(labelled)
@@ -298,9 +320,11 @@ def find_current(labels: dict, keys: list[dict]) -> KeyState:
             exp_raw = (labels.get(LABEL_CURRENT_EXPIRY) or "").strip()
             exp = _try_parse(exp_raw)
         return KeyState(labelled, exp, "label")
-    # Fallback: newest key with an expiry (tracking record may predate labels).
+    # Fallback: newest auth key with an expiry (tracking record may predate labels).
     newest: dict | None = None
     for k in keys:
+        if not isinstance(k, dict) or k.get("keyType", "auth") != "auth":
+            continue
         exp = _safe_expiry(k)
         if exp is None:
             continue
@@ -363,7 +387,12 @@ def run(cfg: Config, ts: TailscaleClient | None = None,
 
     labels = store.get_labels()
     keys = ts.list_keys()
-    current = find_current(labels, keys)
+    try:
+        stored_id = key_id_from_payload(store.read_version("latest"))
+    except Exception as exc:  # read access is optional; fall back to labels/API
+        LOG.warning("could not read stored key id (non-fatal): %s", type(exc).__name__)
+        stored_id = ""
+    current = find_current(labels, keys, stored_id)
     remaining = days_left(current.expires)
 
     LOG.info("current key_id=%s source=%s expires=%s days_left=%s threshold=%s",

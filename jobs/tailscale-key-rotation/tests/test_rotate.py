@@ -266,3 +266,46 @@ def test_notify_failure_is_nonfatal(monkeypatch):
     import rotate as mod
     monkeypatch.setattr(mod.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(IOError("down")))
     mod.notify("http://example.invalid/hook", True, "hi")  # must not raise
+
+
+# --- stored key is the source of truth (2026-12-25: a stale key was written
+# over the secret and the job tracked the API access token instead)
+
+def test_key_id_from_payload_never_returns_secret():
+    from rotate import key_id_from_payload
+    assert key_id_from_payload(b"tskey-auth-kAbC123CNTRL-SuperSecretPart\n") == "kAbC123CNTRL"
+    assert key_id_from_payload("not-a-key") == ""
+    assert key_id_from_payload(b"") == ""
+
+
+def test_stored_key_missing_from_tailnet_forces_rotation():
+    # Secret holds a key Tailscale no longer knows; a healthy-looking API token
+    # and an older auth key exist. The job must rotate, not report "not-needed".
+    ts = FakeTS([_key("kAuthOld", 27, keyType="auth"), _key("kApiTok", 29, keyType="api")])
+    store = FakeStore(versions={"projects/p/secrets/s/versions/3": b"tskey-auth-kDead1-xxxx"})
+    res = run(_cfg(), ts, store)
+    assert res.action == "rotated"
+    assert "create" in ts.calls
+
+
+def test_stored_key_present_is_tracked_over_labels():
+    ts = FakeTS([_key("kStored", 40, keyType="auth"), _key("kLabel", 3, keyType="auth")])
+    store = FakeStore(labels={"rotation-current-key-id": "kLabel"},
+                      versions={"projects/p/secrets/s/versions/1": b"tskey-auth-kStored-xxxx"})
+    res = run(_cfg(), ts, store)
+    assert res.action == "not-needed"
+    assert res.key_id == "kStored"
+
+
+def test_fallback_ignores_api_tokens():
+    keys = [_key("kAuth", 10, keyType="auth"), _key("kApi", 60, keyType="api")]
+    state = find_current({}, keys)
+    assert state.key_id == "kAuth"
+
+
+def test_unreadable_secret_falls_back_to_labels():
+    ts = FakeTS([_key("kLabel", 40, keyType="auth")])
+    store = FakeStore(labels={"rotation-current-key-id": "kLabel"}, fail_on=("read_version",))
+    res = run(_cfg(), ts, store)
+    assert res.action == "not-needed"
+    assert res.key_id == "kLabel"
