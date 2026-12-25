@@ -58,6 +58,55 @@ module "uptimekuma" {
       notification_ids           = [1]
       tags                       = [{ tag_id = 2, value = "s3" }]
     }
+
+    # Kestra on marcus: each component serves /health on its own port over
+    # Tailscale. 200 = UP, 503 = DOWN, refused/timeout = hung JVM. The podman
+    # health check kills and restarts a stuck component; these alert if it
+    # keeps failing.
+    kestra-webserver = {
+      url                   = "http://100.94.20.21:8081/health"
+      description           = "Kestra webserver /health (marcus)"
+      interval              = 60
+      timeout               = 30
+      accepted_status_codes = ["200-299"]
+      max_retries           = 3
+      retry_interval        = 60
+      notification_ids      = [1]
+      tags                  = [{ tag_id = 2, value = "kestra" }]
+    }
+    kestra-controller = {
+      url                   = "http://100.94.20.21:8091/health"
+      description           = "Kestra controller /health (marcus)"
+      interval              = 60
+      timeout               = 30
+      accepted_status_codes = ["200-299"]
+      max_retries           = 3
+      retry_interval        = 60
+      notification_ids      = [1]
+      tags                  = [{ tag_id = 2, value = "kestra" }]
+    }
+    kestra-executor = {
+      url                   = "http://100.94.20.21:8092/health"
+      description           = "Kestra executor /health (marcus)"
+      interval              = 60
+      timeout               = 30
+      accepted_status_codes = ["200-299"]
+      max_retries           = 3
+      retry_interval        = 60
+      notification_ids      = [1]
+      tags                  = [{ tag_id = 2, value = "kestra" }]
+    }
+    kestra-scheduler = {
+      url                   = "http://100.94.20.21:8093/health"
+      description           = "Kestra scheduler /health (marcus)"
+      interval              = 60
+      timeout               = 30
+      accepted_status_codes = ["200-299"]
+      max_retries           = 3
+      retry_interval        = 60
+      notification_ids      = [1]
+      tags                  = [{ tag_id = 2, value = "kestra" }]
+    }
   }
 
   ping_monitors = {
