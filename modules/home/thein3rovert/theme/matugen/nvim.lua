@@ -32,6 +32,11 @@ end
 local function apply_overrides()
   vim.o.background = "dark"
   hl("Normal", { fg = p.fg0, bg = p.bg })
+  -- Unfocused windows match focused ones; stops a base scheme's NormalNC leaking through.
+  hl("NormalNC", { link = "Normal" })
+  -- Breadcrumb bar (dropbar); Neovim's built-in default is near-black.
+  hl("WinBar", { fg = p.fg1, bg = p.bg })
+  hl("WinBarNC", { fg = p.fg3, bg = p.bg })
   hl("NormalFloat", { fg = p.fg0, bg = p.bg1 })
   hl("FloatBorder", { fg = p.accent })
   hl("SignColumn", { fg = p.fg3, bg = p.bg })
@@ -114,6 +119,9 @@ end
 
 local function load()
   apply_custom()
+  -- Let plugins (bufferline etc.) rebuild their highlights from the final palette;
+  -- "hi clear" wipes them and fires no ColorScheme event itself.
+  vim.api.nvim_exec_autocmds("ColorScheme", { pattern = vim.g.colors_name or "" })
 end
 
 local lualine = {
