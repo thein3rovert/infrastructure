@@ -42,7 +42,10 @@ in
           cat > /var/lib/kestra/config.yaml << EOF
           datasources:
             postgres:
-              url: jdbc:postgresql://${postgresHost}:${toString postgresPort}/kestra
+              # Timeouts stop a half-open socket (e.g. Tailscale blip) from hanging
+              # Hikari's single connection-adder thread or a graceful shutdown forever
+              # (HML-071). Values in seconds.
+              url: jdbc:postgresql://${postgresHost}:${toString postgresPort}/kestra?connectTimeout=10&loginTimeout=30&socketTimeout=300&tcpKeepAlive=true
               driver-class-name: org.postgresql.Driver
               username: kestra
               password: kestra
@@ -65,6 +68,13 @@ in
             tasks:
               tmp-dir:
                 path: /tmp/kestra-wd/tmp
+            plugins:
+              configurations:
+                # Don't replay every missed run after an outage (default ALL).
+                # Use Backfill in the UI if a gap needs to be replayed.
+                - type: io.kestra.plugin.core.trigger.Schedule
+                  values:
+                    recoverMissedSchedules: NONE
             url: http://localhost:${toString kestraPort}/
           EOF
 
