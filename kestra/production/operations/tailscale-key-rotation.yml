@@ -62,6 +62,21 @@ tasks:
             curl -sf -H "X-Vault-Token: $VAULT_TOKEN" "http://100.92.136.66:8200/v1/secret/data/ssh"
             | jq -r '.data.data."infra-private-key-main"' > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa
+          # Pinned ed25519 host keys of the re-auth targets at their inventory
+          # addresses (playbooks ansible.cfg has host_key_checking = True).
+          # Verified 2026-12-25 from the desktop and from indra.
+          # raven 100.123.5.107, lincoln 100.87.231.18, srv-prod-01 100.92.136.66, octavia 192.168.0.113, indra 192.168.0.114, github-runner 192.168.0.120
+          # If a host is rebuilt, update its line here.
+          - |
+            cat > ~/.ssh/known_hosts <<'KNOWN_HOSTS'
+            100.123.5.107 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDd4WfrS6/wz9GByhAaD9+tj6gxsCyG6WZhYgWoOpR+Z
+            100.87.231.18 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICLIgmNCBzEGvHSfA53UvUSWkZ+dt5ucR/fJSuSvOoFU
+            100.92.136.66 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHWKJhtH1zg/hu+mYkOYCQy5uoKqw52pwzfumznimu9q
+            192.168.0.113 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB3svjsLMIR/uCw7/9vsRdEA10MApFcDjti0BJPr+kJL
+            192.168.0.114 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOAcY84u2SGA2JblAer0bMfhzZUhUr3p+sP0ogjsYulQ
+            192.168.0.120 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDysX5e6QuiFLqQEathE62yh6zMH3YlGPIoyD1B40/Ur
+            KNOWN_HOSTS
+            chmod 600 ~/.ssh/known_hosts
           - >-
             curl -sf -H "X-Vault-Token: $VAULT_TOKEN" "http://100.92.136.66:8200/v1/secret/data/ansible"
             | jq -r '.data.data."vault-password"' > {{workingDir}}/playbooks/.vault_pass
