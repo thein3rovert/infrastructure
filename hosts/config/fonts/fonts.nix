@@ -37,7 +37,7 @@ in
         ipafont
         kochi-substitute
         source-code-pro
-        ttf_bitstream_vera
+        ttf-bitstream-vera
         nerd-fonts.fira-code
         nerd-fonts.droid-sans-mono
         nerd-fonts.jetbrains-mono

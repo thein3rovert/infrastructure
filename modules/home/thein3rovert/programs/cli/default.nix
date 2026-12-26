@@ -105,7 +105,7 @@
           awww
           # This has been changed to awww
           # swww # Wallpaper setter (move to desktop folder)
-          pomodoro-gtk # Pomodoro timer with GTK interface
+          # pomodoro-gtk removed from nixpkgs (2026-10-25, unmaintained)
 
           # Neovim and Development Tools
           lua-language-server # Language server for Lua
@@ -114,7 +114,7 @@
           luajitPackages.luarocks # Lua package manager
           tree-sitter # Parser generator tool and library
           vimPlugins.luasnip # Snippet engine for Neovim
-          python312Packages.pip # Python package manager
+          python3Packages.pip # Python package manager (matches python3 below)
           prettierd # Prettier daemon for formatting
           luajitPackages.jsregexp # JavaScript regular expressions for LuaJIT
           nil # Neovim LSP configuration tool

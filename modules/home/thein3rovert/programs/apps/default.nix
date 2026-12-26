@@ -16,7 +16,7 @@
       # ===================
       obs-studio
       obsidian
-      pomodoro-gtk # Pomodoro timer with GTK interface
+      # pomodoro-gtk removed from nixpkgs (2026-10-25, unmaintained)
       zathura
       discord
       tauon
