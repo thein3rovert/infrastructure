@@ -137,9 +137,6 @@
           # Keybind dependencies
           yad
 
-          # Fuzzy Find
-          television
-
           just
         ];
 
