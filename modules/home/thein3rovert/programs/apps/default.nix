@@ -19,7 +19,6 @@
       # pomodoro-gtk removed from nixpkgs (2026-10-25, unmaintained)
       zathura
       discord
-      tauon
       vscode
 
       # TODO: Move to desktop -> hyprland when available
