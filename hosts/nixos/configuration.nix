@@ -207,6 +207,17 @@ in
     trusted-public-keys = [
       "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
     ];
+
+    # Always-on caches, appended to cache.nixos.org (flake nixConfig is ignored
+    # for non-trusted users). colmena: devShell's colmena CLI from its CI.
+    extra-substituters = [
+      "https://colmena.cachix.org"
+      "https://thein3rovert.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "colmena.cachix.org-1:7BzpDnjjH8ki2CT3f6GdOk7QAzPOl+1t3LvTLXqYcSg="
+      "thein3rovert.cachix.org-1:gvwn/ed5w81ylC4IgBrHEvypkAybKaDlg2zdSbmyJ+o="
+    ];
   };
 
   # ================================
