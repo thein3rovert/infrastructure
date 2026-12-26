@@ -64,14 +64,6 @@ in
       # ============================================
       # Storage
       # ============================================
-      s3 = {
-        hostName = "bellamy";
-        port = cfg.servicePorts.minio;
-        vHost = [
-          "minio-console.${baseDomain}"
-          "minio.${baseDomain}"
-        ];
-      };
       garage-api = {
         hostName = "bellamy";
         port = cfg.servicePorts.garage-api;

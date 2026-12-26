@@ -22,7 +22,6 @@ in
   "linkding-env.age".publicKeys = systems ++ users;
   "freshrss-env.age".publicKeys = systems ++ users;
   "traefik-env.age".publicKeys = systems ++ users;
-  "minio-env.age".publicKeys = systems ++ users;
   "tailscale-env.age".publicKeys = systems ++ users;
 
   # Tailscale for wellsjaha

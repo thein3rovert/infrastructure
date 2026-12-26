@@ -31,9 +31,6 @@
         file = "${self.inputs.secrets}/tailscale/shared/tailscale-auth.age";
         path = "/home/thein3rovert/.secrets/tailscale-auth";
       };
-      minio = {
-        file = "${self.inputs.secrets}/minioS3/minioS3.age";
-      };
       rpcSecret = {
         file = "${self.inputs.secrets}/garage/rpc_secret.age";
       };

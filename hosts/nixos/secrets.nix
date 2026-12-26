@@ -31,25 +31,6 @@
         file = "${self.inputs.secrets}/n8n/n8n.age";
       };
 
-      minio = {
-        file = "${self.inputs.secrets}/minioS3/minioS3.age";
-        path = "/home/thein3rovert/.secrets/minioS3";
-      };
-
-      minio_secret = {
-        file = "${self.inputs.secrets}/minioS3/minioS3_secret.age";
-
-        path = "/home/thein3rovert/.secrets/minio_secret";
-        owner = "thein3rovert";
-        mode = "400";
-      };
-
-      minio_id = {
-        file = "${self.inputs.secrets}/minioS3/minioS3_id.age";
-        path = "/home/thein3rovert/.secrets/minio_id";
-        owner = "thein3rovert";
-        mode = "400";
-      };
       garage-env = {
         file = "${self.inputs.secrets}/garage/garage-env.age";
         path = "/home/thein3rovert/.secrets/.garage-env";

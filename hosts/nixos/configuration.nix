@@ -61,8 +61,6 @@ in
   environment.sessionVariables = {
     # Specify nix path for nh used for easy rebuild
     FLAKE = "/home/thein3rovert/thein3rovert-flake";
-    # AWS_ACCESS_KEY_ID = "$(cat ${config.age.secrets.minio_id.path})";
-    # AWS_SECRET_ACCESS_KEY = "$(cat ${config.age.secrets.minio_secret.path})";
   };
 
   # ================================
@@ -117,7 +115,6 @@ in
     ansible
     terraform
     awscli
-    minio-client
     kubernetes-helm
     podman-compose
     # firefox-unstable
@@ -250,13 +247,6 @@ in
         systemd server the decypted key when started.
       */
       systemd = {
-        minio-client = {
-          enable = true;
-          user = "thein3rovert";
-          accessKeySecretPath = config.age.secrets.garage_thein3rovert_id.path;
-          secretKeySecretPath = config.age.secrets.garage_thein3rovert_secret.path;
-          endpointUrl = "https://${config.snippets.thein3rovert.networkMap.garage-api.vHost}";
-        };
         aws-cli = {
           enable = true;
           user = "thein3rovert";
