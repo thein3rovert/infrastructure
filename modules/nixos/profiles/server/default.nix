@@ -59,8 +59,11 @@ in
       bpftune.enable = false;
       # Minimal logging - 8MB is plenty for minimal needs
       journald = {
-        storage = "volatile";
-        extraConfig = "SystemMaxUse=32M\nRuntimeMaxUse=32M";
+        settings.Journal = {
+          Storage = "volatile";
+          SystemMaxUse = "32M";
+          RuntimeMaxUse = "32M";
+        };
         # extraConfig = ''
         #   SystemMaxUse=8M
         #   RuntimeMaxUse=8M

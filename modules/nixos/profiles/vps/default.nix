@@ -13,12 +13,11 @@
     };
 
     services.journald = {
-      storage = "auto";
-
-      extraConfig = ''
-        SystemMaxUse=500M
-        MaxRetentionSec=1week
-      '';
+      settings.Journal = {
+        Storage = "auto";
+        SystemMaxUse = "500M";
+        MaxRetentionSec = "1week";
+      };
     };
   };
 }
