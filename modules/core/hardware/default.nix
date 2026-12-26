@@ -18,7 +18,10 @@ in
       enable32Bit = true;
     };
 
-    hardware.enableAllFirmware = true;
+    # Redistributable firmware covers this host's Realtek Wi-Fi/BT (linux-firmware).
+    # enableAllFirmware only added unfree Broadcom/b43, Xbox dongle and MacBook
+    # FaceTime firmware; the latter pulls unar -> gnustep-base (broken 2026-12).
+    hardware.enableRedistributableFirmware = true;
     hardware.bluetooth.enable = true;
     hardware.bluetooth.powerOnBoot = true;
     hardware.bluetooth.settings = {

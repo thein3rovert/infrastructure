@@ -280,12 +280,17 @@
                 }
 
                 # Additional packages
-                {
-                  environment.systemPackages = [
-                    # ghostty.packages.x86_64-linux.default
-                    agenix.packages.x86_64-linux.default
-                  ];
-                }
+                (
+                  { pkgs, ... }:
+                  {
+                    environment.systemPackages = [
+                      # ghostty.packages.x86_64-linux.default
+                      # nixpkgs' ragenix is in cache.nixos.org (provides `agenix` and `ragenix`);
+                      # the flake's own build compiles locally on every update.
+                      pkgs.ragenix
+                    ];
+                  }
+                )
 
                 # ---- Home-Manager Config ----
                 {
