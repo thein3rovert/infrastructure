@@ -20,6 +20,10 @@ in
     virtualisation.oci-containers.containers.blog = {
       image = "${imageName}:${imageTag}";
       ports = [ "${toString port}:80" ];
+      extraOptions = [ "--network=traefik_proxy" ];
+      environment = lib.optionalAttrs config.nixosSetup.services.polaris-now.enable {
+        NOW_API_URL = "http://polaris-now:3535";
+      };
     };
 
     # Auto-update: poll Docker Hub on a timer and restart the blog only when

@@ -145,6 +145,7 @@
         enable = true;
       };
       blog.enable = true;
+      polaris-now.enable = true;
       tailscale.enable = true;
       linkding.enable = true;
       glance.enable = true;

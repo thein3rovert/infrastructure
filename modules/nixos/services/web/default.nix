@@ -5,6 +5,7 @@
     ./jotty
     ./memos
     ./blog
+    ./polaris-now
     ./say-cheese
     ./fossflow
     ./termix
