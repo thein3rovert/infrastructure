@@ -117,6 +117,9 @@
           services.voice-diary.loadBalancer.servers = [
             { url = "http://${config.homelab.ipRegistry.voice-diary.url}/"; }
           ];
+          services.polaris-now.loadBalancer.servers = [
+            { url = "http://${config.homelab.ipRegistry.polaris-now.url}/"; }
+          ];
           services.hermes.loadBalancer.servers = [
             { url = "http://${config.homelab.ipRegistry.hermes.url}/"; }
           ];
@@ -174,6 +177,11 @@
             voice-diary = {
               rule = "Host(`${config.myDns.networkMap.localNetworkMap.voice-diary.vHost}`)";
               service = "voice-diary";
+              entryPoints = [ "web" ];
+            };
+            polaris-now = {
+              rule = "Host(`${config.myDns.networkMap.localNetworkMap.polaris-now.vHost}`)";
+              service = "polaris-now";
               entryPoints = [ "web" ];
             };
             hermes = {

@@ -159,6 +159,11 @@ in
       port = networkMap.voice-diary.port;
       url = "${config.homelab.ipRegistry.voice-diary.ip}:${toString config.homelab.ipRegistry.voice-diary.port}";
     };
+    polaris-now = {
+      ip = hosts.bellamy.tailscaleIp;
+      port = networkMap.polaris-now.port;
+      url = "${config.homelab.ipRegistry.polaris-now.ip}:${toString config.homelab.ipRegistry.polaris-now.port}";
+    };
     hermes = {
       ip = hosts.trikru.tailscaleIp;
       port = networkMap.hermes.port;

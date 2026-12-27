@@ -264,6 +264,11 @@ in
           port = ports.containerPorts.voice-diary;
           vHost = "voice-diary.${config.myDns.networkMap.name}";
         };
+        polaris-now = {
+          hostName = "bellamy";
+          port = ports.containerPorts.polaris-now;
+          vHost = "now.${config.myDns.networkMap.name}";
+        };
 
         # ============================================
         # AI Agents

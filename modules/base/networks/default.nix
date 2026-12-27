@@ -64,6 +64,7 @@ in
 
       # Blogging & CMS
       blog = 8084;
+      polaris-now = 3535;
 
       # Monitoring
       uptime-kuma = 8380;
