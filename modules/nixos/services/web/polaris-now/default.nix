@@ -43,7 +43,7 @@ in
         "${dataDir}:/data"
       ];
       extraOptions = [
-        "--network=traefik_proxy"
+        "--network=polaris"
       ];
       environment = {
         NOW_ADDR = ":3535";
@@ -64,10 +64,37 @@ in
       "d ${dataDir}/uploads 0755 1000 1000 -"
     ];
 
-    # Wait for tailscaled so the Tailscale IP bind succeeds cleanly on cold boot.
+    # Declaratively ensure the internal Podman bridge network exists (DNS enabled by default).
+    systemd.services.podman-network-polaris = {
+      description = "Ensure Podman bridge network polaris exists";
+      after = [ "network.target" ];
+      wantedBy = [
+        "podman-polaris-now.service"
+        "podman-blog.service"
+      ];
+      before = [
+        "podman-polaris-now.service"
+        "podman-blog.service"
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        ${lib.getExe pkgs.podman} network exists polaris || ${lib.getExe pkgs.podman} network create polaris
+      '';
+    };
+
+    # Wait for tailscaled and the polaris bridge network before starting.
     systemd.services.podman-polaris-now = {
-      after = [ "tailscaled.service" ];
-      wants = [ "tailscaled.service" ];
+      after = [
+        "tailscaled.service"
+        "podman-network-polaris.service"
+      ];
+      wants = [
+        "tailscaled.service"
+        "podman-network-polaris.service"
+      ];
     };
 
     # Auto-update: poll GHCR on a timer and restart only when the digest changed.
