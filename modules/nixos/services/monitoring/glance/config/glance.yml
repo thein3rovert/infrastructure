@@ -87,7 +87,7 @@ pages:
                 same-tab: true
                 timeout: 5s
                 url: https://blog.${BASE_DOMAIN}/
-                icon: /assets/penguin.png
+                icon: https://blog.${BASE_DOMAIN}/icon_1.svg
 
           # Automation & Workflows
           - type: monitor
