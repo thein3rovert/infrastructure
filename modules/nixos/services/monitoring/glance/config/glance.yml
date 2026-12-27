@@ -280,7 +280,7 @@ pages:
             groups:
               - title: Personal
                 links:
-                  - title: Polaris /now Admin
+                  - title: polaris-now
                     same-tab: true
                     url: http://now.l.thein3rovert.com/admin
                   - title: github
