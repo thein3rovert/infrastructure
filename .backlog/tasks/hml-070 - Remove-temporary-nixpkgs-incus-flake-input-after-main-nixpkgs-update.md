@@ -1,15 +1,15 @@
 ---
 id: HML-070
 title: Remove temporary nixpkgs-incus flake input after main nixpkgs update
-status: In Progress
+status: Done
 assignee:
   - '@thein3rovert'
 created_date: '2026-12-13T20:36:00Z'
-updated_date: '2026-12-28T15:24:02Z'
+updated_date: '2026-12-28T16:16:12Z'
 field_updated_at:
-  status: '2026-12-28T15:22:00.635Z'
+  status: '2026-12-28T16:16:12.186Z'
   assignee: '2026-12-28T15:22:00.635Z'
-  content: '2026-12-28T15:24:02.942Z'
+  content: '2026-12-28T16:16:12.186Z'
 labels:
   - nixos
   - incus
@@ -27,6 +27,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-28T15:24:02Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-28T16:16:12Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -40,7 +44,7 @@ Host `nixos` runs Incus from a dedicated flake input `nixpkgs-incus` (nixos-unst
 - [x] #1 flake.nix no longer declares the nixpkgs-incus input and flake.lock has no nixpkgs-incus node
 - [x] #2 modules/nixos/programs/incus/default.nix sets virtualisation.incus.package = pkgs.incus (feature line, not incus-lts)
 - [x] #3 The evaluated Incus version on host nixos is equal to or newer than the version currently running (no downgrade)
-- [ ] #4 Host nixos builds successfully and incus list works after switch
+- [x] #4 Host nixos builds successfully and incus list works after switch
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -57,4 +61,12 @@ Host `nixos` runs Incus from a dedicated flake input `nixpkgs-incus` (nixos-unst
 
 <!-- SECTION:NOTES:BEGIN -->
 Removed nixpkgs-incus input + incusPkgs binding; package = pkgs.incus. nix flake lock removed only the nixpkgs-incus node (0 other input changes). Configured incus = /nix/store/43yay8s3...-incus-7.8.0, identical to the previous nixpkgs-incus path; running client/server 7.8 -> no downgrade. nixos, bellamy, roan eval OK; nixos toplevel built. Commit 826e69b. Pending: user switch + incus list (AC #4).
+
+User switched nixos to nixos-system-nixos-27.05.20261224.cdaea04 (16:15). Verified: incus + incus.socket active, ExecStart uses incus-7.8.0, client/server 7.8, incus list works (openshell VM stopped, last used 2026-12-13, no autostart, so unaffected), no failed units.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Removed the temporary nixpkgs-incus flake input now that the main nixpkgs pin ships the same Incus. virtualisation.incus.package follows pkgs.incus again; nix flake lock dropped only that node. The Incus store path is identical (incus-7.8.0), so no database downgrade. Built, switched on nixos and verified incus list. Commit 826e69b.
+<!-- SECTION:FINAL_SUMMARY:END -->
