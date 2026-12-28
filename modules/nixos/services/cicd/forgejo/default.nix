@@ -79,11 +79,10 @@
           START_SSH_SERVER = true;
         };
 
-        # service = {
-        #   ALLOW_ONLY_INTERNAL_REGISTRATION = true;
-        #   DISABLE_REGISTRATION = true;
-        #   ENABLE_NOTIFY_MAIL = true;
-        # };
+        # Single-user forge: no self sign-up. With registration open, bots
+        # created 6 spam accounts (HML-079). Add users as admin instead
+        # (Site Administration or `forgejo admin user create`).
+        service.DISABLE_REGISTRATION = true;
 
         session.COOKIE_SECURE = true;
 
