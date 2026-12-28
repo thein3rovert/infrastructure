@@ -1,14 +1,14 @@
 ---
+labels:
+  - nixos
+  - home-manager
+  - configuration
+  - flake
 id: doc-001
 title: Home-Manager Configuration Architecture
 type: guide
 created_date: '2026-08-14 12:21'
 updated_date: '2026-08-14 13:01'
-tags:
-  - nixos
-  - home-manager
-  - configuration
-  - flake
 ---
 # Home-Manager Configuration Architecture
 

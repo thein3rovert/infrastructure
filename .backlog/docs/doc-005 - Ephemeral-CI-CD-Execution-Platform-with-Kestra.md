@@ -1,12 +1,12 @@
 ---
+labels:
+  - kestra
+  - cicd
+  - homelab
 id: doc-005
 title: Ephemeral CI/CD Execution Platform with Kestra
 type: guide
 created_date: '2026-10-17 20:18'
-tags:
-  - kestra
-  - cicd
-  - homelab
 ---
 # Project Plan: Ephemeral CI/CD Execution Platform with Kestra
 

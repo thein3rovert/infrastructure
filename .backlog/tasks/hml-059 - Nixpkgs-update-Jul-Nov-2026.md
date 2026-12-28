@@ -4,8 +4,10 @@ title: Nixpkgs update Jul-Nov 2026
 status: In Progress
 assignee:
   - '@thein3rovert'
-created_date: '2026-11-13 21:39'
-updated_date: '2026-12-28 12:53'
+created_date: '2026-11-13T21:39:00Z'
+updated_date: '2026-12-28T13:03:43Z'
+field_updated_at:
+  content: '2026-12-28T13:03:43.743Z'
 labels: []
 dependencies: []
 ordinal: 77000
@@ -73,4 +75,6 @@ Services: incus 7.7->7.8, garage 2.3->2.6, postgresql 17.10->17.12, podman 5.8->
 Tools: backlog 1.48->2.0.6, python 3.12 removed, rust 1.100, node 24.24/26.15, terraform 1.17.
 Removed by choice: minio-client, television, tauon, uutils-findutils, unfree Broadcom/MacBook/Xbox firmware. Upstream: evince, gtk2.
 Watch-outs: (1) backlog 2.0 rewrites .backlog on first command, then run backlog init; MCP server removed in 2.0 -> drop backlog MCP entry from ~/.config/opencode/opencode.json; doc update -> doc edit; JSON schema 2. (2) rollback after switch: incus 7.8 (and possibly garage 2.6) may upgrade data one-way. (3) check hyprctl configerrors after login. (4) check podman containers come back.
+
+2026-12-28: switched nixos to 27.05.20261224. First switch exit 4: user unit xdg-desktop-portal failed (1.20.4 -> 1.22.1 added Requisite=graphical-session.target; hand-written hyprland.lua never activated it). Fixed with HM homeSetup.systemd.hyprland-session (d35b08a) + start line in ~/.config/hypr/hyprland.lua (backup hyprland.lua.bak-portal-20261228). Second switch clean; portal active, ScreenCast/FileChooser/Screenshot respond. No failed system units. Pending: reboot for kernel 6.18.71, backlog 2.0 migration, server deploys, merge to main.
 <!-- SECTION:NOTES:END -->

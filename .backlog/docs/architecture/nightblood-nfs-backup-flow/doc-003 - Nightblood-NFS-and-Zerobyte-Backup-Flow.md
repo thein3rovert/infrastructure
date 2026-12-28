@@ -1,15 +1,15 @@
 ---
-id: doc-003
-title: Nightblood NFS and Zerobyte Backup Flow
-type: guide
-created_date: '2026-09-09 18:00'
-tags:
+labels:
   - nfs
   - nightblood
   - zerobyte
   - backup
   - architecture
   - proxmox
+id: doc-003
+title: Nightblood NFS and Zerobyte Backup Flow
+type: guide
+created_date: '2026-09-09 18:00'
 ---
 # Nightblood NFS and Zerobyte Backup Flow
 

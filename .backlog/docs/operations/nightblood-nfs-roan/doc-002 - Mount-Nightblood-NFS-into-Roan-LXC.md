@@ -1,15 +1,15 @@
 ---
-id: doc-002
-title: Mount Nightblood NFS into Roan LXC
-type: guide
-created_date: '2026-09-05 10:29'
-updated_date: '2026-09-05 10:34'
-tags:
+labels:
   - nfs
   - proxmox
   - lxc
   - roan
   - nightblood
+id: doc-002
+title: Mount Nightblood NFS into Roan LXC
+type: guide
+created_date: '2026-09-05 10:29'
+updated_date: '2026-09-05 10:34'
 ---
 # Mount Nightblood NFS into Roan LXC
 
