@@ -1,16 +1,25 @@
 ---
 id: HML-059
 title: Nixpkgs update Jul-Nov 2026
-status: In Progress
+status: Done
 assignee:
   - '@thein3rovert'
 created_date: '2026-11-13T21:39:00Z'
-updated_date: '2026-12-28T14:19:03Z'
+updated_date: '2026-12-28T14:24:22Z'
 field_updated_at:
-  content: '2026-12-28T14:19:03.735Z'
+  content: '2026-12-28T14:24:22.465Z'
+  status: '2026-12-28T14:24:22.719Z'
 labels: []
 dependencies: []
 ordinal: 77000
+workflow_history:
+  - at: '2026-12-28T14:23:52Z'
+    checked: {ac: [1, 2]}
+  - at: '2026-12-28T14:24:22Z'
+    checked: {ac: [3]}
+  - at: '2026-12-28T14:24:22Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -20,12 +29,10 @@ Bump nixpkgs e7a3ca (Jul 11) to d4f25a3 (Nov 11) on update branch. Rebuild all h
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
-
 <!-- AC:BEGIN -->
-
-- [ ] #1 nix flake update nixpkgs on update branch
-- [ ] #2 nixos-rebuild succeeds for nixos(management) host
-- [ ] #3 breakage tracked as subtasks
+- [x] #1 nix flake update nixpkgs on update branch
+- [x] #2 nixos-rebuild succeeds for nixos(management) host
+- [x] #3 breakage tracked as per-fix commits and task notes
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -34,9 +41,12 @@ Bump nixpkgs e7a3ca (Jul 11) to d4f25a3 (Nov 11) on update branch. Rebuild all h
 1. Fast-forward update_flake_lock_action to main (main = rollback point)
 2. Baseline-eval all hosts on old lock
 3. nix flake update (all inputs)
-4. Eval + build all nixosConfigurations and HM config
-5. Fix breakage on branch, track larger breakage as subtasks
-6. No switch/deploy; report for review
+4. Eval + build all 9 nixosConfigurations and HM config, per host (--max-jobs 2) to avoid nix-daemon OOM
+5. Fix breakage on branch, one commit per fix, with user decisions on removals
+6. Rebase onto main after HML-076, rebuild all targets
+7. Switch nixos (laptop), fix xdg-desktop-portal 1.22 regression, reboot
+8. Deploy bellamy via devShell colmena 0.7 and verify
+9. Fast-forward main and push
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -80,3 +90,15 @@ Watch-outs: (1) backlog 2.0 rewrites .backlog on first command, then run backlog
 
 2026-12-28: laptop rebooted onto kernel 6.18.71; portal auto-starts via hyprland-session (fresh login verified). Deployed bellamy with devShell colmena 0.7 (colmena apply --on bellamy switch, 122s, exit 0): system 27.05pre-git, no failed units, podman 6.2.1/netavark, all 9 containers up incl. polaris-now, networks podman+polaris; public sites 200/302 (blog, /now, glance, memos, freshrss, linkding, uptime-kuma). Leftover orphaned-r4748...socket (pre-deploy transient, no Listen) is harmless, clears on reboot. Legacy in-repo secrets/ removed by user (13120a7).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Updated all flake inputs (nixpkgs 2026-07-11 -> 2026-12-24) on update_flake_lock_action, fixed the breakage and fast-forwarded main (pushed 803288a).
+
+Fixes (one commit each): journald extraConfig -> settings.Journal; removed/renamed packages (pomodoro-gtk, py3.12 pip, ttf-bitstream-vera, tauon, television, uutils-findutils); MinIO removed and mc replaced with awscli for Garage; cached pkgs.ragenix; enableRedistributableFirmware (dropped facetimehd/unar/gnustep); obsidian-headless pnpm hash; docs off on emori/roan; colmena + personal Cachix caches; hyprland-session target for xdg-desktop-portal 1.22.
+
+Verification: all 9 nixosConfigurations + HM build. Laptop switched, rebooted on kernel 6.18.71, no failed units, portal ScreenCast/FileChooser/Screenshot respond, incus/garage/postgres/traefik/podman up. bellamy deployed (colmena exit 0): no failed units, podman 6.2.1, 9 containers up, public sites 200/302 incl. blog /now.
+
+Follow-ups: deploy emori, finn, marcus, monty, octavia, roan, zeke; HML-070 (drop nixpkgs-incus); MinIO leftovers in terraform (cloudflare DNS, docker-labs backend) and ansible backup role; optional bellamy reboot for new kernel; go-1.27.4/xwayland compiled locally (flake inputs with own nixpkgs). Breakage was tracked as per-fix commits + notes, not subtasks (AC #3).
+<!-- SECTION:FINAL_SUMMARY:END -->
