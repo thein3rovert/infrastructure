@@ -1,9 +1,11 @@
 ---
 id: HML-059
 title: Nixpkgs update Jul-Nov 2026
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@thein3rovert'
 created_date: '2026-11-13 21:39'
+updated_date: '2026-12-28 12:53'
 labels: []
 dependencies: []
 ordinal: 77000
@@ -12,12 +14,63 @@ ordinal: 77000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Bump nixpkgs e7a3ca (Jul 11) to d4f25a3 (Nov 11) on update branch. Do NOT land on main directly. Rebuild all hosts, fix dependency breakage as subtasks. Context: herdr work on main reverted nixpkgs to Jul, herdr comes from own flake (0.9.5) so update is independent.
+Bump nixpkgs e7a3ca (Jul 11) to d4f25a3 (Nov 11) on update branch. Rebuild all hosts, fix dependency breakage as subtasks.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
+
 <!-- AC:BEGIN -->
+
 - [ ] #1 nix flake update nixpkgs on update branch
-- [ ] #2 nixos-rebuild succeeds for nixos host
+- [ ] #2 nixos-rebuild succeeds for nixos(management) host
 - [ ] #3 breakage tracked as subtasks
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Fast-forward update_flake_lock_action to main (main = rollback point)
+2. Baseline-eval all hosts on old lock
+3. nix flake update (all inputs)
+4. Eval + build all nixosConfigurations and HM config
+5. Fix breakage on branch, track larger breakage as subtasks
+6. No switch/deploy; report for review
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Branch update_flake_lock_action fast-forwarded to main 7d3d07f (main = rollback). Baseline: all 9 hosts + HM eval OK on old lock.
+`nix flake update` (all inputs): root nixpkgs 2026-07-11 -> 2026-12-24 (cdaea04), home-manager -> 2026-12-24.
+Breakage fixed (eval):
+
+- services.journald.extraConfig removed -> settings.Journal (profiles/server, profiles/vps); bellamy/octavia
+- pomodoro-gtk removed from nixpkgs -> dropped (cli, apps lists); nixos
+- python312Packages.pip pulled sphinx 9.2 (no py3.12) -> python3Packages.pip; nixos
+- ttf_bitstream_vera renamed -> ttf-bitstream-vera; nixos
+- minio-client removed from nixpkgs -> replaced by awscli + aws-cli garage profile on bellamy, dropped on nixos (already had aws-cli). Per user: also removed dead MinIO server module, minio-client profile, networkMap.s3, servicePorts.minio, minio/minio_id/minio_secret agenix secrets, secrets/minio-env.age. Garage secrets (stored under minio-client/ path in secrets repo) kept.
+  Not touched (live infra): terraform cloudflare minio DNS records, terraform docker-labs backend, ansible backup role minio_alias.
+  All 9 hosts + HM eval OK after fixes; full build running.
+
+First full parallel build (all 10 targets at once) OOM-killed nix-daemon (~9GB RSS) during substitution; no derivation failures. Restarted per-host sequentially with --max-jobs 2, max-substitution-jobs 4.
+
+Sequential build: nixos failed on gnustep-base (upstream break) via hardware.enableAllFirmware -> facetimehd-calibration -> unar. Host is GMKtec NucBox G3 Plus (Realtek rtw89 Wi-Fi, Realtek BT) -> switched to enableRedistributableFirmware (linux-firmware kept). Swapped flake ragenix for cached pkgs.ragenix. nodejs 24/26 "will be built" was a transient cache miss; both are standard cached builds, no change needed. nixos plan dropped 1777 -> 943 drvs (468 are bun2nix tarball fetches).
+Commits: a015801 lock, dcae1ac journald, 14daeb3 pkg removals, ccc7fc2 MinIO->awscli, 7fa1a27 ragenix+firmware.
+
+Build round 2/3: finn, marcus, monty, zeke, bellamy, emori, octavia, roan, hm OK.
+More upstream breaks fixed: obsidian-headless pnpm hash (9ae533c); uutils-findutils dropped, emori/roan documentation.doc off, tauon removed (6f0adbd); television + search-files alias removed (96b79f2). Added colmena + thein3rovert Cachix to nixos nix.settings extra-substituters (separate commit).
+
+Paused 2026-12-26 at user request: final nixos build stopped (10/555 started, interrupted, not a failure). Resume: nix build --max-jobs 2 --option max-substitution-jobs 4 .#nixosConfigurations.nixos.config.system.build.toplevel. Then switch decision + push (needs force-push, ask first).
+
+2026-12-28: HML-076 work landed on main (7 commits). Rebased update_flake_lock_action onto main 5b82fad (clean; 3 duplicate HML-076 commits skipped). Safety ref: backup/update-before-rebase-1228. All 10 targets eval OK; full sequential build restarted (nixos first).
+
+2026-12-28: full build OK for all 10 targets on rebased branch (nixos 42 min incl. re-fetch after nightly nix-gc deleted unrooted outputs; others <1 min each). GC roots in ~/.cache/nixos-update-roots/. Not yet switched/deployed; no subtasks were created (breakage fixed inline, one commit per fix).
+
+Pre-switch closure diff (nixos, /run/current-system 26.11.20260711 -> 27.05.20261224): 1009 changed, 139 added, 199 removed; 24.4 -> 22.5 GiB.
+Core: kernel 6.18.38->6.18.71, systemd 261->262.2, glibc 2.42->2.44, nix 2.34.8->2.35.6, linux-firmware 20260622->20261124, mesa 26.1->26.3.
+Desktop: hyprland 0.55.4->0.57.2 (hyprland-qtutils -> hyprland-guiutils), waybar 0.16, kitty 0.51, zen 1.28b, vscode 1.151, GDM unchanged.
+Services: incus 7.7->7.8, garage 2.3->2.6, postgresql 17.10->17.12, podman 5.8->6.2 (cni-plugins, runc dropped; netavark/crun default), tailscale 1.106, traefik 3.8.
+Tools: backlog 1.48->2.0.6, python 3.12 removed, rust 1.100, node 24.24/26.15, terraform 1.17.
+Removed by choice: minio-client, television, tauon, uutils-findutils, unfree Broadcom/MacBook/Xbox firmware. Upstream: evince, gtk2.
+Watch-outs: (1) backlog 2.0 rewrites .backlog on first command, then run backlog init; MCP server removed in 2.0 -> drop backlog MCP entry from ~/.config/opencode/opencode.json; doc update -> doc edit; JSON schema 2. (2) rollback after switch: incus 7.8 (and possibly garage 2.6) may upgrade data one-way. (3) check hyprctl configerrors after login. (4) check podman containers come back.
+<!-- SECTION:NOTES:END -->
