@@ -249,6 +249,8 @@ in
         programs.fzf.enable = true;
         programs.herdr.enable = true;
         systemd.tailcat-inbox.enable = true;
+        # graphical-session.target for Hyprland (xdg-desktop-portal >= 1.22 needs it)
+        systemd.hyprland-session.enable = true;
 
         thein3rovert = {
           # Curated theme preset: "tokyo-night" | "gruvbox-dark" | "gruvbox-hard" | "catppuccin-mocha" | "darkmatter" | "ardoise"
