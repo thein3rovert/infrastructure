@@ -2,12 +2,9 @@
   config,
   lib,
   pkgs,
-  inputs,
   ...
 }:
 let
-  incusPkgs = inputs.nixpkgs-incus.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-
   /*
      WARNING: When ever the config is broken, it requires we restart the preseed manually
       using the command systemctl start incus-preseed.services. Issue might be fixed in later version
@@ -28,7 +25,7 @@ in
   config = lib.mkIf cfg.enable {
     virtualisation.incus = {
       enable = true;
-      package = incusPkgs.incus;
+      package = pkgs.incus; # feature line (not incus-lts); follows the main nixpkgs pin
       ui.enable = true;
 
       preseed = {

@@ -55,9 +55,6 @@
     # Main nixpkgs repository (unstable channel)
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Temporary: Incus only, remove after main nixpkgs update (HML-070)
-    nixpkgs-incus.url = "github:nixos/nixpkgs/nixos-unstable";
-
     # Smaller unstable channel for faster updates
     # INFO: Breaking changes removing for now
     # nixpkgs-unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
