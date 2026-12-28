@@ -107,5 +107,42 @@
       };
     };
 
+    # Remote Postgres is reached over Tailscale (HML-078). Ordering only after
+    # network.target let Forgejo race tailscaled at boot: the pre-start
+    # migration's DB ping hung until the start timeout killed it. Order after
+    # Tailscale and wait (bounded) for the DB port before migrating.
+    systemd.services.forgejo =
+      lib.mkIf (config.nixosSetup.services.forgejo.database == "postgresql")
+        (
+          let
+            db = config.services.forgejo.database;
+            target = "${db.host}:${toString db.port}";
+          in
+          {
+            wants = [
+              "network-online.target"
+              "tailscaled.service"
+            ];
+            after = [
+              "network-online.target"
+              "tailscaled.service"
+            ];
+            preStart = lib.mkBefore ''
+              for i in $(${pkgs.coreutils}/bin/seq 1 90); do
+                if ${pkgs.coreutils}/bin/timeout 2 ${pkgs.bash}/bin/bash -c '</dev/tcp/${db.host}/${toString db.port}' 2>/dev/null; then
+                  break
+                fi
+                if [ "$i" -eq 90 ]; then
+                  echo "forgejo: database ${target} still unreachable after 180s" >&2
+                  exit 1
+                fi
+                ${pkgs.coreutils}/bin/sleep 2
+              done
+            '';
+            # Covers the DB wait (<=180s) plus the migration.
+            serviceConfig.TimeoutStartSec = "5min";
+          }
+        );
+
   };
 }
