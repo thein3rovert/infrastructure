@@ -86,22 +86,6 @@ module "dns" {
       ttl     = 1
       comment = "memos"
     }
-    minio = {
-      name    = "minio.thein3rovert.dev"
-      type    = "A"
-      content = var.origin_ip
-      proxied = false
-      ttl     = 1
-      comment = "minio - DNS only (S3 uploads)"
-    }
-    minio-console = {
-      name    = "minio-console.thein3rovert.dev"
-      type    = "A"
-      content = var.origin_ip
-      proxied = false
-      ttl     = 1
-      comment = "minio console - DNS only"
-    }
     s3 = {
       name    = "s3.thein3rovert.dev"
       type    = "A"
