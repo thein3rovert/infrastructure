@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@thein3rovert'
 created_date: '2026-11-13T21:39:00Z'
-updated_date: '2026-12-28T13:03:43Z'
+updated_date: '2026-12-28T14:19:03Z'
 field_updated_at:
-  content: '2026-12-28T13:03:43.743Z'
+  content: '2026-12-28T14:19:03.735Z'
 labels: []
 dependencies: []
 ordinal: 77000
@@ -77,4 +77,6 @@ Removed by choice: minio-client, television, tauon, uutils-findutils, unfree Bro
 Watch-outs: (1) backlog 2.0 rewrites .backlog on first command, then run backlog init; MCP server removed in 2.0 -> drop backlog MCP entry from ~/.config/opencode/opencode.json; doc update -> doc edit; JSON schema 2. (2) rollback after switch: incus 7.8 (and possibly garage 2.6) may upgrade data one-way. (3) check hyprctl configerrors after login. (4) check podman containers come back.
 
 2026-12-28: switched nixos to 27.05.20261224. First switch exit 4: user unit xdg-desktop-portal failed (1.20.4 -> 1.22.1 added Requisite=graphical-session.target; hand-written hyprland.lua never activated it). Fixed with HM homeSetup.systemd.hyprland-session (d35b08a) + start line in ~/.config/hypr/hyprland.lua (backup hyprland.lua.bak-portal-20261228). Second switch clean; portal active, ScreenCast/FileChooser/Screenshot respond. No failed system units. Pending: reboot for kernel 6.18.71, backlog 2.0 migration, server deploys, merge to main.
+
+2026-12-28: laptop rebooted onto kernel 6.18.71; portal auto-starts via hyprland-session (fresh login verified). Deployed bellamy with devShell colmena 0.7 (colmena apply --on bellamy switch, 122s, exit 0): system 27.05pre-git, no failed units, podman 6.2.1/netavark, all 9 containers up incl. polaris-now, networks podman+polaris; public sites 200/302 (blog, /now, glance, memos, freshrss, linkding, uptime-kuma). Leftover orphaned-r4748...socket (pre-deploy transient, no Listen) is harmless, clears on reboot. Legacy in-repo secrets/ removed by user (13120a7).
 <!-- SECTION:NOTES:END -->
