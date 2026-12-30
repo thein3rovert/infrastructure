@@ -10,6 +10,8 @@ let
   port = config.homelab.containerPorts.polaris-now;
   bellamyTs = config.homelab.ipAddresses.bellamy.tailscaleIp;
   dataDir = "/var/lib/polaris-now";
+  glossaryDir = "/var/lib/glossary";
+  glossarySource = "100.118.122.19:/home/thein3rovert/vault/thein3rovert-brain/00-inbox/Fleeting/glossary/";
 in
 {
   options.nixosSetup.services.polaris-now = {
@@ -41,6 +43,7 @@ in
       ];
       volumes = [
         "${dataDir}:/data"
+        "${glossaryDir}:/data/glossary:ro"
       ];
       extraOptions = [
         "--network=polaris"
@@ -49,6 +52,7 @@ in
         NOW_ADDR = ":3535";
         NOW_DB_PATH = "/data/now.db";
         NOW_UPLOADS_DIR = "/data/uploads";
+        GLOSSARY_DIR = "/data/glossary";
         NOW_SITE_URL = "http://${config.myDns.networkMap.localNetworkMap.polaris-now.vHost}";
       }
       // lib.optionalAttrs (cfg.environmentFile == null) {
@@ -62,7 +66,34 @@ in
     systemd.tmpfiles.rules = [
       "d ${dataDir} 0755 1000 1000 -"
       "d ${dataDir}/uploads 0755 1000 1000 -"
+      "d ${glossaryDir} 0755 root root -"
     ];
+
+
+    # Sync glossary markdown from trikru (Obsidian hub) over Tailscale SSH.
+    # Polaris re-reads /data/glossary per request; no restart needed on sync.
+    systemd.services.glossary-sync = {
+      description = "Sync glossary files from trikru to bellamy";
+      after = [ "network-online.target" "tailscaled.service" ];
+      wants = [ "network-online.target" "tailscaled.service" ];
+      serviceConfig.Type = "oneshot";
+      path = [ pkgs.openssh pkgs.rsync ];
+      script = ''
+        ${lib.getExe pkgs.rsync} -a --delete \
+          -e "${lib.getExe pkgs.openssh} -o ConnectTimeout=15 -o BatchMode=yes -o StrictHostKeyChecking=accept-new" \
+          "${glossarySource}" \
+          "${glossaryDir}/"
+      '';
+    };
+
+    systemd.timers.glossary-sync = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "2min";
+        OnUnitActiveSec = "5min";
+        Persistent = true;
+      };
+    };
 
     # Declaratively ensure the internal Podman bridge network exists (DNS enabled by default).
     systemd.services.podman-network-polaris = {
