@@ -1,0 +1,25 @@
+id: opencode-go
+display_name: OpenCode Go
+description: OpenCode Go subscription inference (opencode.ai/inference/go)
+category: inference
+credentials:
+  - name: api_key
+    description: OpenCode API key
+    env_vars:
+      - OPENCODE_API_KEY
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+    query_param: ""
+endpoints:
+  - host: opencode.ai
+    port: 443
+    protocol: rest
+    enforcement: enforce
+    access: full
+binaries:
+  - /usr/local/bin/opencode
+inference_capable: true
+discovery:
+  credentials:
+    - api_key
