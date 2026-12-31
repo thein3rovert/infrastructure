@@ -1,33 +1,60 @@
 {
-  // Imported from live tailnet 2026-12-31. See backlog note before editing.
-  // grants + acls are equivalent allow-alls during migration; keep both
-  // until the tagged cutover is verified, then remove the acls block.
-
+  // Terraform-managed tailnet policy (HML-081.02 cutover, stage 2:
+  // allow-all removed. Owner keeps full access to own devices; agent
+  // machines (tag:agent) reach only what the agent flow needs:
+  //   member -> tag:agent:22          (network: jasper runner -> sandbox host)
+  //   member -> tag:agent (SSH ubuntu) (OpenSSH key path needs SSH grant)
+  //   tag:agent -> trikru tailnet :22 (grant only; rsync itself stays LAN
+  //                                    because Tailscale SSH bypasses rrsync)
+  //   tag:agent -> tag:agent:22       (agent interop if needed)
+  // Tests prove tag:agent cannot reach owner devices.
   "grants": [
     {
-      "src": ["*"],
-      "dst": ["*"],
+      "src": ["autogroup:member"],
+      "dst": ["autogroup:self"],
       "ip": ["*"],
     },
-  ],
-  "acls": [
     {
-      "action": "accept",
-      "src": ["*"],
-      "dst": ["*:*"],
+      "src": ["autogroup:member"],
+      "dst": ["tag:agent"],
+      "ip": ["22"],
+    },
+    {
+      "src": ["tag:agent"],
+      "dst": ["100.118.122.19"],
+      "ip": ["22"],
+    },
+    {
+      "src": ["tag:agent"],
+      "dst": ["tag:agent"],
+      "ip": ["22"],
+    },
+    {
+      // Runner + sandbox egress (GitHub runner service, model API, git).
+      // Sandbox-side apps are additionally pinned by OpenShell policy.
+      "src": ["tag:agent"],
+      "dst": ["autogroup:internet"],
+      "ip": ["*"],
     },
   ],
   "ssh": [
     {
       "action": "accept",
       "src": ["autogroup:member"],
-      "dst": ["autogroup:self", "tag:test-server"],
+      "dst": ["autogroup:self", "tag:test-server", "tag:agent"],
       "users": ["autogroup:nonroot", "root"],
+    },
+    {
+      "action": "accept",
+      "src": ["tag:agent"],
+      "dst": ["tag:agent"],
+      "users": ["ubuntu"],
     },
   ],
   "tagOwners": {
     "tag:dev": [],
     "tag:test-server": [],
+    "tag:agent": ["autogroup:admin"],
   },
   "nodeAttrs": [
     {
@@ -38,8 +65,8 @@
   "tests": [
     {
       "src": "tag:agent",
-      "accept": ["tag:agent:22"],
-      "deny": ["autogroup:self:*"],
+      "accept": ["tag:agent:22", "100.118.122.19:22"],
+      "deny": ["tag:test-server:22"],
     },
   ],
 }

@@ -54,9 +54,9 @@ VAULT_HOST="${VAULT_HOST:-thein3rovert@192.168.0.102}"
 # Absolute vault paths do NOT work through rrsync - do not reintroduce them.
 VAULT_HOMELAB_DIR="${VAULT_HOMELAB_DIR:-Homelab}"
 VAULT_NOTES_DIR="${VAULT_NOTES_DIR:-agent/notes}"
-# LAN IP of trikru (192.168.0.102). Tailscale SSH on trikru bypasses
-# authorized_keys forced commands (rrsync confinement) - LAN sshd
-# is REQUIRED here. Host key seeded + verified on the sandbox host.
+# LAN IP of trikru. Tailscale SSH on trikru bypasses authorized_keys
+# forced commands (rrsync confinement) AND the tag:agent ACL blocks it,
+# so the confined LAN sshd path is REQUIRED. Host key seeded + verified.
 # rotate deliberately (ssh-keygen -R), never StrictHostKeyChecking=no.
 RSYNC_OPTS=(-az --no-owner --no-group -e "ssh -i ~/.ssh/vault_rsync_read -o BatchMode=yes -o StrictHostKeyChecking=yes")
 RSYNC_NOTES_OPTS=(-az --no-owner --no-group --ignore-existing -e "ssh -i ~/.ssh/vault_rsync_write -o BatchMode=yes -o StrictHostKeyChecking=yes")
