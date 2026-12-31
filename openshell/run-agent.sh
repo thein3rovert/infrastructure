@@ -21,6 +21,7 @@
 # Optional env:
 #   TASK_TEXT            the task (preferred; avoids argv quoting issues)
 #   AGENT_TIMEOUT_SEC    sandbox exec timeout (default 1500 = 25 min)
+#   AGENT_MODEL          opencode model id (default opencode-go/deepseek-v4-pro)
 #   AGENT_IMAGE          sandbox image (default agent-sandbox:latest)
 #   AGENT_POLICY         policy yaml path (default ~/openshell/policy.yaml)
 #   AGENT_IAC_REPO       IaC repo clone url (default thein3rovert/infrastructure)
@@ -102,7 +103,7 @@ openshell provider create --name agent-opencode --type opencode-go \
 openshell policy lint "$POLICY" >/dev/null || die "policy lint failed: $POLICY"
 openshell sandbox create --name "$SANDBOX" --from "$IMAGE" \
   --policy "$POLICY" --provider agent-github --provider agent-opencode \
-  --env "RUN_ID=${RUN_ID}" --env "BRANCH=${BRANCH}" \
+  --env "RUN_ID=${RUN_ID}" --env "BRANCH=${BRANCH}" --env "AGENT_MODEL=${AGENT_MODEL:-opencode-go/deepseek-v4-pro}" \
   --detach --cpu 2 --memory 4Gi --label "hml-081=${RUN_ID}" \
   -- sleep 100000 || die "sandbox create failed" 2
 
@@ -128,7 +129,7 @@ openshell sandbox upload "$SANDBOX" "$PROMPT_FILE" /sandbox/prompt.txt >/dev/nul
 set +e
 openshell sandbox exec -n "$SANDBOX" --no-login-shell --timeout "$TIMEOUT" \
   --workdir /sandbox/infrastructure -- \
-  opencode run --auto --format json "$(cat "$PROMPT_FILE")" \
+  opencode run --auto --format json --model "$AGENT_MODEL" "$(cat "$PROMPT_FILE")" \
   > "${WORKDIR_HOST}/${RUN_ID}.jsonl" 2> "${WORKDIR_HOST}/${RUN_ID}.err"
 AGENT_RC=$?
 set -e
