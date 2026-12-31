@@ -44,3 +44,21 @@ resource "vault_approle_auth_backend_role" "kestra" {
   secret_id_ttl         = 0
   secret_id_num_uses    = 0
 }
+
+# Hermes (trikru) logs in at dispatch time to read the GitHub dispatch token
+# (HML-081.07). No GitHub token sits on disk outside Vault; Vault tokens are
+# short-lived. Bound to trikru's tailnet IP only (pattern: kestra role).
+# SecretID: generate per deployment, store 600 on trikru at
+# ~/.hermes/secrets/vault-hermes-approle (role_id<TAB>secret_id). Rotate by
+# generating a new SecretID and replacing that file.
+resource "vault_approle_auth_backend_role" "hermes" {
+  backend               = vault_auth_backend.approle.path
+  role_name             = "hermes"
+  token_policies        = ["default", "github-dispatch-read"]
+  token_ttl             = 900
+  token_max_ttl         = 900
+  token_bound_cidrs     = ["100.118.122.19/32"]
+  secret_id_bound_cidrs = ["100.118.122.19/32"]
+  secret_id_ttl         = 0
+  secret_id_num_uses    = 0
+}

@@ -78,3 +78,17 @@ path "secret/data/gcp/*" { capabilities = ["read"] }
 path "secret/data/s3" { capabilities = ["read"] }
 EOT
 }
+
+# Hermes on trikru dispatches the OpenShell agent workflow (HML-081.07).
+# Read-only, single KV path. Token value lives in Vault, never in git.
+resource "vault_policy" "github_dispatch_read" {
+  name   = "github-dispatch-read"
+  policy = <<EOT
+path "secret/data/github/dispatch" {
+  capabilities = ["read"]
+}
+path "secret/metadata/github/dispatch" {
+  capabilities = ["read"]
+}
+EOT
+}
