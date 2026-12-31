@@ -1,0 +1,34 @@
+name: agent-run
+
+# Manual trigger only (Phase 5, HML-081). Hermes/cron gets its own scoped
+# dispatch token in Phase 7; this workflow itself never auto-runs.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Task text for the sandbox agent (treated as data, never shell-evaluated)"
+        required: true
+        type: string
+
+# One agent run at a time on jasper by default; set false to allow parallels.
+concurrency:
+  group: agent-run
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: [self-hosted, Linux, X64, agent]   # jasper
+    timeout-minutes: 30
+    steps:
+      - name: Run agent in OpenShell sandbox (on nixos sandbox host)
+        env:
+          # Task via env only - never interpolated into the shell script.
+          TASK_TEXT: ${{ inputs.task }}
+          AGENT_GITHUB_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN }}
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -i ~/.ssh/agent_sandbox_host \
+              ubuntu@openshell-vm \
+              "TASK_TEXT=\$TASK_TEXT AGENT_GITHUB_TOKEN=\$AGENT_GITHUB_TOKEN OPENCODE_API_KEY=\$OPENCODE_API_KEY bash ~/run-agent.sh"

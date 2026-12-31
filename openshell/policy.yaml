@@ -1,0 +1,105 @@
+# OpenShell sandbox policy for agent tasks (HML-081, Phases 2+4).
+# Default-deny: only listed binaries may reach listed endpoints.
+# Lint before use:  openshell policy lint openshell/policy.yaml
+# Static sections (filesystem_policy, process, landlock) lock at sandbox
+# creation; network_policies hot-reload on a running sandbox.
+
+version: 1
+
+filesystem_policy:
+  include_workdir: true          # /sandbox (the clone) is read-write
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+    - /proc
+    - /dev/urandom
+    - /var/log
+    - /home/sandbox/.config/opencode   # uploaded skills/config (read-only)
+  read_write:
+    - /tmp
+    - /dev/null
+    - /home/sandbox/.local/share/opencode
+
+landlock:
+  compatibility: hard_requirement   # fail closed if Landlock cannot apply
+
+process:
+  run_as_user: "1000"
+  run_as_group: "1000"
+
+network_policies:
+  # --- code hosting: read everywhere, write only via the push/PR paths below
+  github_read:
+    endpoints:
+      - host: api.github.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: github.com
+        port: 443
+        enforcement: enforce
+        access: read-only
+      - host: codeload.github.com
+        port: 443
+        enforcement: enforce
+        access: read-only
+      - host: objects.githubusercontent.com
+        port: 443
+        enforcement: enforce
+    binaries:
+      - path: /usr/bin/git
+      - path: /usr/bin/gh
+      - path: /usr/local/bin/opencode
+      - path: /usr/bin/curl
+
+  # --- push agent branches (run-agent pushes; token is branch/PR-only)
+  github_push:
+    endpoints:
+      - host: github.com
+        port: 443
+        enforcement: enforce
+        access: read-write
+      - host: api.github.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow:
+              method: "POST"
+              path: "/repos/thein3rovert/infrastructure/pulls"
+          - allow:
+              method: "GET"
+              path: "/repos/thein3rovert/infrastructure/**"
+          - allow:
+              method: "GET"
+              path: "/repos/thein3rovert/agent-notes/**"
+          - allow:
+              method: "POST"
+              path: "/repos/thein3rovert/agent-notes/**"
+    binaries:
+      - path: /usr/bin/git
+      - path: /usr/bin/gh
+
+  # --- model API (OpenCode Go subscription endpoint; verify in Phase 4 spike)
+  model_api:
+    endpoints:
+      - host: "*.opencode.ai"
+        port: 443
+        enforcement: enforce
+    binaries:
+      - path: /usr/local/bin/opencode
+
+  # --- OS packages for the in-sandbox bootstrap (apt)
+  apt:
+    endpoints:
+      - host: archive.ubuntu.com
+        port: 80
+        enforcement: enforce
+      - host: security.ubuntu.com
+        port: 80
+        enforcement: enforce
+    binaries:
+      - path: /usr/bin/apt-get
+      - path: /usr/bin/dpkg
