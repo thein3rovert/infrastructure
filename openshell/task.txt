@@ -1,1 +1,2 @@
 Change-making test (run 10): append the line agent-sandbox-smoke-ok as a new final line of openshell/task.txt in /sandbox/infrastructure. Commit ONLY that file on branch agent/smoke-doc-change with message docs(agent): smoke doc change. Write findings to /sandbox/note.md. Do not change any other file. Do not merge.
+agent-sandbox-smoke-ok
