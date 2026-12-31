@@ -4,6 +4,9 @@ title: 'OpenShell sandbox agent workflow: implement phases 1-8'
 status: To Do
 assignee: []
 created_date: '2026-12-31T01:16:23Z'
+updated_date: '2026-12-31T02:17:16Z'
+field_updated_at:
+  content: '2026-12-31T02:17:16.237Z'
 labels:
   - openshell
   - agent
@@ -31,3 +34,9 @@ Decisions 2026-12-31: sandbox host stays the existing Incus VM on nixos, bumped 
 - [ ] #2 Agent path proven end-to-end: trigger -> sandbox -> PR -> owner merge -> apply
 - [ ] #3 Old OpenCode harness SSH keys removed only after trial (Phase 8)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+REV2 2026-12-31 (owner plan): NO separate notes repo. Notes live only in Obsidian vault on trikru (always-on copy, rrsync-confined, sandbox host key never in sandbox). trikru owns Agent-Notes/ (PC pulls --ignore-existing); PC owns Homelab/ and pushes to trikru; sandbox host rsyncs Homelab/ in and the new note out, host-side only. Folders created on trikru; rrsync + LAN path verified; tag:agent + Tailscale-join still owner-approved (Phase 2). run-agent.sh rev2 + policy updated (commit 843e64a, pushed).
+<!-- SECTION:NOTES:END -->
