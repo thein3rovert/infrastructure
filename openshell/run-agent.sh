@@ -24,9 +24,9 @@
 #   AGENT_IMAGE          sandbox image (default agent-sandbox:latest)
 #   AGENT_POLICY         policy yaml path (default ~/openshell/policy.yaml)
 #   AGENT_IAC_REPO       IaC repo clone url (default thein3rovert/infrastructure)
-#   VAULT_HOST           trikru vault rsync target (default ubuntu@trikru below)
-#   VAULT_HOMELAB_PATH   read source on trikru (default ~/vault/thein3rovert-brain/Homelab)
-#   VAULT_NOTES_PATH     write target on trikru (default .../Agent-Notes)
+#   VAULT_HOST           trikru vault rsync target (default thein3rovert@trikru)
+#   VAULT_HOMELAB_DIR    rrsync-confined read dir on trikru (default Homelab)
+#   VAULT_NOTES_DIR      rrsync-confined write dir on trikru (default Agent-Notes)
 #
 # Sandbox-host <-> trikru rsync is confined by rrsync on trikru to the vault
 # folder and by the sandbox host's dedicated key (never inside a sandbox).
@@ -46,8 +46,12 @@ WORKDIR_HOST="$HOME/agent-runs"
 # owns Homelab/ and pushes it here. Restricted by rrsync (see authorized_keys
 # on trikru: command="/usr/bin/rrsync -ro <vault>" for the read key, and the
 # write key confined to Agent-Notes with --ignore-existing enforced here).
-VAULT_HOST="${VAULT_HOST:-ubuntu@trikru}"
-VAULT_ROOT="${VAULT_ROOT:-~/vault/thein3rovert-brain}"
+VAULT_HOST="${VAULT_HOST:-thein3rovert@trikru}"
+# rrsync confines each key to ONE subdir and rewrites paths relative to it:
+# the client must use "." (read whole Homelab/) or a plain file name (write).
+# Absolute vault paths do NOT work through rrsync - do not reintroduce them.
+VAULT_HOMELAB_DIR="${VAULT_HOMELAB_DIR:-Homelab}"
+VAULT_NOTES_DIR="${VAULT_NOTES_DIR:-Agent-Notes}"
 RSYNC_OPTS=(-az --no-owner --no-group -e "ssh -i ~/.ssh/vault_rsync_read -o BatchMode=yes -o StrictHostKeyChecking=yes")
 RSYNC_NOTES_OPTS=(-az --no-owner --no-group --ignore-existing -e "ssh -i ~/.ssh/vault_rsync_write -o BatchMode=yes -o StrictHostKeyChecking=yes")
 
@@ -77,7 +81,7 @@ trap cleanup EXIT INT TERM
 log "run $RUN_ID  sandbox=$SANDBOX  branch=$BRANCH"
 
 # --- 0. vault inputs (host-side rsync; secrets/keys never enter the sandbox)
-rsync "${RSYNC_OPTS[@]}" "${VAULT_HOST}:${VAULT_ROOT}/Homelab/" "${WORKDIR_HOST}/${RUN_ID}/homelab/" \
+rsync "${RSYNC_OPTS[@]}" "${VAULT_HOST}:." "${WORKDIR_HOST}/${RUN_ID}/homelab/" \
   || die "Homelab/ rsync from trikru failed" 3
 
 # --- 1. providers (idempotent): github + opencode credentials, gateway-side
@@ -169,8 +173,8 @@ NOTE_HOST="${WORKDIR_HOST}/${RUN_ID}-note.md"
   cat "$NOTE_HOST" 2>/dev/null || echo "(agent wrote no note)"
 } > "${WORKDIR_HOST}/${RUN_ID}-vault-note.md"
 rsync "${RSYNC_NOTES_OPTS[@]}" "${WORKDIR_HOST}/${RUN_ID}-vault-note.md" \
-  "${VAULT_HOST}:${VAULT_ROOT}/Agent-Notes/${RUN_ID}.md" \
+  "${VAULT_HOST}:${RUN_ID}.md" \
   || die "note rsync to trikru failed" 3
 
-log "done rc=0 pr=${PR_URL:-none} note=Agent-Notes/${RUN_ID}.md"
+log "done rc=0 pr=${PR_URL:-none} note=${VAULT_NOTES_DIR}/${RUN_ID}.md"
 exit 0
