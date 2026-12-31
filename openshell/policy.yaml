@@ -85,7 +85,8 @@ network_policies:
   # --- model API (OpenCode Go subscription endpoint; verify in Phase 4 spike)
   model_api:
     endpoints:
-      - host: "*.opencode.ai"
+      # OpenCode Go: https://opencode.ai/inference/go/... (zen alias)
+      - host: opencode.ai
         port: 443
         enforcement: enforce
     binaries:
