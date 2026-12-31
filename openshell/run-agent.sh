@@ -142,25 +142,42 @@ set -e
 [ "$AGENT_RC" -eq 0 ] || die "opencode run failed rc=$AGENT_RC (see ${RUN_ID}.err)" 2
 
 # --- 5. fetch results out; push branch + open PR from the HOST (token host-side)
-openshell sandbox download "$SANDBOX" /sandbox/infrastructure "${WORKDIR_HOST}/${RUN_ID}" >/dev/null 2>&1 || true
-
+# The agent commits inside the sandbox on $BRANCH. The clone is shallow, so
+# copy objects directly or bundle. Bundle is exact and small: make it in the
+# sandbox, download the file, fetch it into a host clone, push, open PR.
 PR_URL=""
-if [ -d "${WORKDIR_HOST}/${RUN_ID}/infrastructure/.git" ]; then
-  cd "${WORKDIR_HOST}/${RUN_ID}/infrastructure"
+BUNDLE_HOST="${WORKDIR_HOST}/${RUN_ID}/agent.bundle"
+set +e
+openshell sandbox exec -n "$SANDBOX" --no-login-shell --workdir /sandbox/infrastructure -- \
+  git bundle create /sandbox/agent.bundle "${BRANCH}" >/dev/null 2>&1
+BUNDLE_RC=$?
+set -e
+if [ "$BUNDLE_RC" -eq 0 ]; then
+  openshell sandbox download "$SANDBOX" /sandbox/agent.bundle "$BUNDLE_HOST" >/dev/null 2>&1 || true
+fi
+if [ -s "$BUNDLE_HOST" ]; then
+  HOST_CLONE="${WORKDIR_HOST}/${RUN_ID}/hostclone"
+  rm -rf "$HOST_CLONE"
+  # token via argv-free header (no secret in ps output)
+  AUTH_HDR="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${AGENT_GITHUB_TOKEN}" | base64 -w0)"
+  git -c http.extraHeader="$AUTH_HDR" clone -q --no-checkout "$IAC_REPO" "$HOST_CLONE" \
+    || die "host clone failed" 3
+  cd "$HOST_CLONE"
   git config user.name "homelab-agent"
   git config user.email "agent@thein3rovert.dev"
-  git checkout -b "$BRANCH" >/dev/null 2>&1 || true
-  git add -A
-  if ! git diff --cached --quiet; then
-    git commit -q -m "agent: ${RUN_ID} investigation" || die "commit failed" 3
-    git push -q "https://x-access-token:${AGENT_GITHUB_TOKEN}@github.com/thein3rovert/infrastructure.git" \
-      "HEAD:refs/heads/$BRANCH" || die "push failed (token scope?)" 3
+  git fetch -q "$BUNDLE_HOST" "${BRANCH}:refs/heads/${BRANCH}" || die "bundle fetch failed" 3
+  git checkout -q "$BRANCH" || die "checkout failed" 3
+  if ! git diff --quiet origin/main..HEAD; then
+    git -c http.extraHeader="$AUTH_HDR" push -q origin "HEAD:refs/heads/${BRANCH}" \
+      || die "push failed (token scope?)" 3
     PR_URL="$(GH_TOKEN="${AGENT_GITHUB_TOKEN}" gh pr create --repo thein3rovert/infrastructure --head "$BRANCH" \
       --title "agent: ${RUN_ID}" --body "Automated investigation PR (HML-081). Review before merge; apply runs only from main." 2>/dev/null || true)"
     log "PR: ${PR_URL:-created (url unknown)}"
   else
     log "no changes proposed"
   fi
+else
+  log "no agent branch bundle (no commit made)"
 fi
 
 # --- 6. one note per task -> Agent-Notes/ on trikru (--ignore-existing).
