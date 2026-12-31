@@ -3,9 +3,9 @@
 # ====================================
 # VMID doubles as the IP octet (192.168.0.<vmid>).
 # VMIDs in use: 51 finn, 101 becca, 102 trikru, 103 roan, 104 emori,
-#               105 nightblood (Docker sbx CLI sandbox host), 106 zeke, 107 monty, 111 raven, 112 lincoln, 113 octavia,
-#               114 indra, 120 github-runner.
-# Free: 108, 109, 110 ...
+#               105 nightblood (Docker sbx CLI sandbox host), 106 zeke, 107 monty, 108 jasper (agent-runner LXC),
+#               111 raven, 112 lincoln, 113 octavia, 114 indra, 120 github-runner.
+# Free: 109, 110 ...
 locals {
   nixos_lxc_template = "local:vztmpl/nixos-image-lxc-proxmox-26.05.20251205.f61125a-x86_64-linux.tar.xz"
 
@@ -80,6 +80,22 @@ locals {
       extra_tags      = ["n8n", "automation", "podman"]
       # NOTE: token API user can't set fuse=1 (root@pam only);
       # zeke/emori run podman fine without it (HML-061)
+      enable_fuse = false
+    }
+    jasper = {
+      vmid            = 108
+      os_type         = "ubuntu"
+      ostemplate      = "local:vztmpl/ubuntu-22.04-standard_22.04-1_amd64.tar.zst"
+      cores           = 2
+      memory          = 2048
+      swap            = 1024
+      disk_size       = "20G"
+      storage         = "local-lvm"
+      target_node     = "mount-weather"
+      proxmox_host_ip = var.proxmox_nodes["mount-weather"].host_ip
+      extra_tags      = ["agent-runner", "openshell", "github-actions"]
+      # NOTE: token API user can't set fuse=1 (root@pam only), same as monty/zeke.
+      # Ubuntu template must exist in mount-weather template cache before apply.
       enable_fuse = false
     }
     github-runner = {
