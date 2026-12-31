@@ -46,12 +46,16 @@ WORKDIR_HOST="$HOME/agent-runs"
 # owns Homelab/ and pushes it here. Restricted by rrsync (see authorized_keys
 # on trikru: command="/usr/bin/rrsync -ro <vault>" for the read key, and the
 # write key confined to Agent-Notes with --ignore-existing enforced here).
-VAULT_HOST="${VAULT_HOST:-thein3rovert@trikru}"
+VAULT_HOST="${VAULT_HOST:-thein3rovert@192.168.0.102}"
 # rrsync confines each key to ONE subdir and rewrites paths relative to it:
 # the client must use "." (read whole Homelab/) or a plain file name (write).
 # Absolute vault paths do NOT work through rrsync - do not reintroduce them.
 VAULT_HOMELAB_DIR="${VAULT_HOMELAB_DIR:-Homelab}"
 VAULT_NOTES_DIR="${VAULT_NOTES_DIR:-Agent-Notes}"
+# LAN IP of trikru (192.168.0.102). Tailscale SSH on trikru bypasses
+# authorized_keys forced commands (rrsync confinement) - LAN sshd
+# is REQUIRED here. Host key seeded + verified on the sandbox host.
+# rotate deliberately (ssh-keygen -R), never StrictHostKeyChecking=no.
 RSYNC_OPTS=(-az --no-owner --no-group -e "ssh -i ~/.ssh/vault_rsync_read -o BatchMode=yes -o StrictHostKeyChecking=yes")
 RSYNC_NOTES_OPTS=(-az --no-owner --no-group --ignore-existing -e "ssh -i ~/.ssh/vault_rsync_write -o BatchMode=yes -o StrictHostKeyChecking=yes")
 
@@ -88,7 +92,7 @@ rsync "${RSYNC_OPTS[@]}" "${VAULT_HOST}:." "${WORKDIR_HOST}/${RUN_ID}/homelab/" 
 openshell provider create --name agent-github --type github \
   --credential "GITHUB_TOKEN=${AGENT_GITHUB_TOKEN}" 2>/dev/null \
   || log "provider agent-github already exists (ok)"
-openshell provider create --name agent-opencode --type opencode \
+openshell provider create --name agent-opencode --type opencode-go \
   --credential "OPENCODE_API_KEY=${OPENCODE_API_KEY}" 2>/dev/null \
   || log "provider agent-opencode already exists (ok)"
 
