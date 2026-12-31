@@ -72,12 +72,6 @@ network_policies:
           - allow:
               method: "GET"
               path: "/repos/thein3rovert/infrastructure/**"
-          - allow:
-              method: "GET"
-              path: "/repos/thein3rovert/agent-notes/**"
-          - allow:
-              method: "POST"
-              path: "/repos/thein3rovert/agent-notes/**"
     binaries:
       - path: /usr/bin/git
       - path: /usr/bin/gh
