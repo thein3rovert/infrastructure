@@ -31,4 +31,4 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
               -i ~/.ssh/agent_sandbox_host \
               ubuntu@100.86.129.13 \
-              "TASK_TEXT=\$TASK_TEXT AGENT_GITHUB_TOKEN=\$AGENT_GITHUB_TOKEN OPENCODE_API_KEY=\$OPENCODE_API_KEY bash ~/run-agent.sh"
+              "TASK_TEXT='$TASK_TEXT' AGENT_GITHUB_TOKEN='$AGENT_GITHUB_TOKEN' OPENCODE_API_KEY='$OPENCODE_API_KEY' bash ~/run-agent.sh"

@@ -101,6 +101,7 @@ openshell provider create --name agent-opencode --type opencode-go \
 openshell policy lint "$POLICY" >/dev/null || die "policy lint failed: $POLICY"
 openshell sandbox create --name "$SANDBOX" --from "$IMAGE" \
   --policy "$POLICY" --provider agent-github --provider agent-opencode \
+  --env "RUN_ID=${RUN_ID}" --env "BRANCH=${BRANCH}" \
   --detach --cpu 2 --memory 4Gi --label "hml-081=${RUN_ID}" \
   -- sleep 100000 || die "sandbox create failed" 2
 
