@@ -1,1 +1,1 @@
-Say hello (run 6): list the Homelab context files you can see inside the sandbox (check /sandbox/homelab) and write a short findings note to /sandbox/note.md. Do not change any code, do not commit anything.
+Say hello (run 7): list the Homelab context files you can see inside the sandbox (check /sandbox/homelab) and write a short findings note to /sandbox/note.md. Do not change any code, do not commit anything.
