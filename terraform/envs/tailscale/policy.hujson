@@ -1,0 +1,45 @@
+{
+  // Imported from live tailnet 2026-12-31. See backlog note before editing.
+  // grants + acls are equivalent allow-alls during migration; keep both
+  // until the tagged cutover is verified, then remove the acls block.
+
+  "grants": [
+    {
+      "src": ["*"],
+      "dst": ["*"],
+      "ip": ["*"],
+    },
+  ],
+  "acls": [
+    {
+      "action": "accept",
+      "src": ["*"],
+      "dst": ["*:*"],
+    },
+  ],
+  "ssh": [
+    {
+      "action": "accept",
+      "src": ["autogroup:member"],
+      "dst": ["autogroup:self", "tag:test-server"],
+      "users": ["autogroup:nonroot", "root"],
+    },
+  ],
+  "tagOwners": {
+    "tag:dev": [],
+    "tag:test-server": [],
+  },
+  "nodeAttrs": [
+    {
+      "target": ["autogroup:member"],
+      "attr": ["funnel"],
+    },
+  ],
+  "tests": [
+    {
+      "src": "tag:agent",
+      "accept": ["tag:agent:22"],
+      "deny": ["autogroup:self:*"],
+    },
+  ],
+}
