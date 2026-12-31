@@ -1,7 +1,10 @@
 name: agent-run
 
-# Manual trigger only (Phase 5, HML-081). Hermes/cron gets its own scoped
-# dispatch token in Phase 7; this workflow itself never auto-runs.
+# Triggers (HML-081):
+#  - workflow_dispatch: manual task input (primary path; Hermes dispatch in Phase 7)
+#  - push to main touching openshell/task.txt: the task file IS the task text.
+#    Scoped to that one path on main only - agent branch pushes can never loop it.
+#    Remove this trigger once Phase 7 dispatch is live.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +12,9 @@ on:
         description: "Task text for the sandbox agent (treated as data, never shell-evaluated)"
         required: true
         type: string
+  push:
+    branches: [main]
+    paths: [openshell/task.txt]
 
 # One agent run at a time on jasper by default; set false to allow parallels.
 concurrency:
@@ -20,14 +26,23 @@ jobs:
     runs-on: [self-hosted, Linux, X64, agent]   # jasper
     timeout-minutes: 30
     steps:
+      - name: Checkout (for task.txt on push runs)
+        if: github.event_name == 'push'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: openshell/task.txt
+
       - name: Run agent in OpenShell sandbox (on nixos sandbox host)
         env:
           # Task via env only - never interpolated into the shell script.
-          TASK_TEXT: ${{ inputs.task }}
+          TASK_TEXT: ${{ inputs.task || '' }}
           AGENT_GITHUB_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         run: |
           set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TASK_TEXT="$(cat openshell/task.txt)"
+          fi
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
               -i ~/.ssh/agent_sandbox_host \
               ubuntu@100.86.129.13 \

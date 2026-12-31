@@ -1,0 +1,1 @@
+Say hello: list the Homelab context files you can see inside the sandbox and write a short findings note to /sandbox/note.md. Do not change any code, do not commit anything.
