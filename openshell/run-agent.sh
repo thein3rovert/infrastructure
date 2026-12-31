@@ -70,7 +70,8 @@ if [ -z "$TASK" ] && [ ! -t 0 ]; then TASK="$(cat)"; fi
 [ -n "${OPENCODE_API_KEY:-}" ] || die "OPENCODE_API_KEY not set"
 
 RUN_ID="$(date -u +%Y%m%d%H%M%S)-$$"
-SANDBOX="agent-${RUN_ID}"
+# Gateway caps sandbox names at 19 chars: a-<HHMMSS>-<pid> fits (<=19).
+SANDBOX="a-$(date -u +%H%M%S)-$$"
 BRANCH="agent/${RUN_ID}"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 mkdir -p "$WORKDIR_HOST/${RUN_ID}/homelab"
