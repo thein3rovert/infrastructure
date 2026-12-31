@@ -64,10 +64,15 @@ RSYNC_NOTES_OPTS=(-az --no-owner --no-group --ignore-existing -e "ssh -i ~/.ssh/
 log() { printf '[run-agent] %s\n' "$*"; }
 die() { log "ERROR: $*"; exit "${2:-1}"; }
 
-# --- task text: data only. From env, else first positional arg, else stdin.
+# --- task text: data only. From env, else first positional arg, else stdin,
+#     else openshell/task.txt next to this script (push-trigger test path).
 TASK="${TASK_TEXT:-${1:-}}"
 if [ -z "$TASK" ] && [ ! -t 0 ]; then TASK="$(cat)"; fi
-[ -n "$TASK" ] || die "empty task (set TASK_TEXT, pass an argument, or pipe stdin)"
+if [ -z "$TASK" ]; then
+  _tf="$(dirname "$0")/task.txt"
+  [ -f "$_tf" ] && TASK="$(cat "$_tf")"
+fi
+[ -n "$TASK" ] || die "empty task (set TASK_TEXT, pass an argument, pipe stdin, or write task.txt)"
 [ -n "${AGENT_GITHUB_TOKEN:-}" ] || die "AGENT_GITHUB_TOKEN not set"
 [ -n "${OPENCODE_API_KEY:-}" ] || die "OPENCODE_API_KEY not set"
 
@@ -150,7 +155,7 @@ if [ -d "${WORKDIR_HOST}/${RUN_ID}/infrastructure/.git" ]; then
     git commit -q -m "agent: ${RUN_ID} investigation" || die "commit failed" 3
     git push -q "https://x-access-token:${AGENT_GITHUB_TOKEN}@github.com/thein3rovert/infrastructure.git" \
       "HEAD:refs/heads/$BRANCH" || die "push failed (token scope?)" 3
-    PR_URL="$(gh pr create --repo thein3rovert/infrastructure --head "$BRANCH" \
+    PR_URL="$(GH_TOKEN="${AGENT_GITHUB_TOKEN}" gh pr create --repo thein3rovert/infrastructure --head "$BRANCH" \
       --title "agent: ${RUN_ID}" --body "Automated investigation PR (HML-081). Review before merge; apply runs only from main." 2>/dev/null || true)"
     log "PR: ${PR_URL:-created (url unknown)}"
   else

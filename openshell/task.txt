@@ -1,1 +1,8 @@
-Say hello (run 9): list the Homelab context files you can see inside the sandbox (check /sandbox/homelab) and write a short findings note to /sandbox/note.md. Do not change any code, do not commit anything.
+Make exactly one tiny, safe documentation change: in /sandbox/infrastructure/openshell/task.txt, append a new line at the end of the file containing only the text: agent-sandbox-smoke-ok
+
+Steps:
+1. Read openshell/task.txt to confirm its current contents.
+2. Append the line "agent-sandbox-smoke-ok" (as its own final line, creating the file if needed - it exists).
+3. Stage ONLY that file, commit it on a NEW branch named agent/smoke-doc-change with message "docs(agent): smoke doc change".
+4. Write a short findings note to /sandbox/note.md describing what you changed.
+Do not change any other file. Do not merge anything.
