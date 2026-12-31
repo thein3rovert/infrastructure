@@ -73,7 +73,7 @@ RUN_ID="$(date -u +%Y%m%d%H%M%S)-$$"
 SANDBOX="agent-${RUN_ID}"
 BRANCH="agent/${RUN_ID}"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-mkdir -p "$WORKDIR_HOST"
+mkdir -p "$WORKDIR_HOST/${RUN_ID}/homelab"
 
 cleanup() {
   # destroy sandbox + scrub local clones, success or failure

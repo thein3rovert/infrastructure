@@ -48,4 +48,4 @@ jobs:
               -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 \
               -i ~/.ssh/agent_sandbox_host \
               ubuntu@100.86.129.13 \
-              "TASK_TEXT=$(q "$TASK_TEXT") AGENT_GITHUB_TOKEN=$(q "$AGENT_GITHUB_TOKEN") OPENCODE_API_KEY=$(q "$OPENCODE_API_KEY") bash ~/run-agent.sh"
+              "TASK_TEXT=$(q "$TASK_TEXT") AGENT_GITHUB_TOKEN=$(q "$AGENT_GITHUB_TOKEN") OPENCODE_API_KEY=$(q "$OPENCODE_API_KEY") bash ~/run-agent.sh" 2>&1 | tee /tmp/agent-run.log
