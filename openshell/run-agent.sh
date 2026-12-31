@@ -4,11 +4,11 @@
 # Flow: create sandbox -> clone IaC repo + rsync Homelab/ from trikru ->
 # opencode run (task text is DATA, never shell-evaluated) -> agent commits on
 # a branch inside the sandbox -> fetch branch back out -> run-agent opens a
-# PR with a branch-scoped token -> rsync the note into Agent-Notes/ on trikru
+# PR with a branch-scoped token -> rsync the note into agent/notes/ on trikru
 # (--ignore-existing) -> destroy sandbox (always, via trap).
 #
 # Notes live ONLY in the Obsidian vault (Syncthing/Obsidian Sync, owner PC
-# pulls Agent-Notes/ with --ignore-existing). There is no git notes repo.
+# pulls agent/notes/ with --ignore-existing). There is no git notes repo.
 #
 # Runs ON the sandbox host (the "openshell" Incus VM on nixos) as user ubuntu,
 # driven by jasper's GitHub Actions runner over SSH (Phase 5 runner calls this).
@@ -27,7 +27,7 @@
 #   AGENT_IAC_REPO       IaC repo clone url (default thein3rovert/infrastructure)
 #   VAULT_HOST           trikru vault rsync target (default thein3rovert@trikru)
 #   VAULT_HOMELAB_DIR    rrsync-confined read dir on trikru (default Homelab)
-#   VAULT_NOTES_DIR      rrsync-confined write dir on trikru (default Agent-Notes)
+#   VAULT_NOTES_DIR      rrsync-confined write dir on trikru (default agent/notes)
 #
 # Sandbox-host <-> trikru rsync is confined by rrsync on trikru to the vault
 # folder and by the sandbox host's dedicated key (never inside a sandbox).
@@ -44,16 +44,16 @@ TIMEOUT="${AGENT_TIMEOUT_SEC:-1500}"
 AGENT_MODEL="${AGENT_MODEL:-opencode-go/deepseek-v4-pro}"
 WORKDIR_HOST="$HOME/agent-runs"
 
-# Vault copy on trikru (always-on). trikru owns Agent-Notes/; the owner's PC
+# Vault copy on trikru (always-on). trikru owns agent/notes/; the owner's PC
 # owns Homelab/ and pushes it here. Restricted by rrsync (see authorized_keys
 # on trikru: command="/usr/bin/rrsync -ro <vault>" for the read key, and the
-# write key confined to Agent-Notes with --ignore-existing enforced here).
+# write key confined to agent/notes with --ignore-existing enforced here).
 VAULT_HOST="${VAULT_HOST:-thein3rovert@192.168.0.102}"
 # rrsync confines each key to ONE subdir and rewrites paths relative to it:
 # the client must use "." (read whole Homelab/) or a plain file name (write).
 # Absolute vault paths do NOT work through rrsync - do not reintroduce them.
 VAULT_HOMELAB_DIR="${VAULT_HOMELAB_DIR:-Homelab}"
-VAULT_NOTES_DIR="${VAULT_NOTES_DIR:-Agent-Notes}"
+VAULT_NOTES_DIR="${VAULT_NOTES_DIR:-agent/notes}"
 # LAN IP of trikru (192.168.0.102). Tailscale SSH on trikru bypasses
 # authorized_keys forced commands (rrsync confinement) - LAN sshd
 # is REQUIRED here. Host key seeded + verified on the sandbox host.
@@ -180,7 +180,7 @@ else
   log "no agent branch bundle (no commit made)"
 fi
 
-# --- 6. one note per task -> Agent-Notes/ on trikru (--ignore-existing).
+# --- 6. one note per task -> agent/notes/ on trikru (--ignore-existing).
 #        The sandbox never talks to trikru; this rsync is host-side only.
 NOTE_HOST="${WORKDIR_HOST}/${RUN_ID}-note.md"
 {
