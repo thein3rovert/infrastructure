@@ -48,15 +48,15 @@ WORKDIR_HOST="$HOME/agent-runs"
 # owns Homelab/ and pushes it here. Restricted by rrsync (see authorized_keys
 # on trikru: command="/usr/bin/rrsync -ro <vault>" for the read key, and the
 # write key confined to agent/notes with --ignore-existing enforced here).
-VAULT_HOST="${VAULT_HOST:-thein3rovert@192.168.0.102}"
+VAULT_HOST="${VAULT_HOST:-thein3rovert@100.118.122.19}"
 # rrsync confines each key to ONE subdir and rewrites paths relative to it:
 # the client must use "." (read whole Homelab/) or a plain file name (write).
 # Absolute vault paths do NOT work through rrsync - do not reintroduce them.
 VAULT_HOMELAB_DIR="${VAULT_HOMELAB_DIR:-Homelab}"
 VAULT_NOTES_DIR="${VAULT_NOTES_DIR:-agent/notes}"
-# LAN IP of trikru. Tailscale SSH on trikru bypasses authorized_keys
-# forced commands (rrsync confinement) AND the tag:agent ACL blocks it,
-# so the confined LAN sshd path is REQUIRED. Host key seeded + verified.
+# trikru tailnet IP. Tailscale SSH is DISABLED on trikru (RunSSH=false),
+# so tailnet port 22 is the confined LAN sshd: authorized_keys forced
+# commands (rrsync) apply. ACL grants tag:agent -> trikru tcp/22 only.
 # rotate deliberately (ssh-keygen -R), never StrictHostKeyChecking=no.
 RSYNC_OPTS=(-az --no-owner --no-group -e "ssh -i ~/.ssh/vault_rsync_read -o BatchMode=yes -o StrictHostKeyChecking=yes")
 RSYNC_NOTES_OPTS=(-az --no-owner --no-group --ignore-existing -e "ssh -i ~/.ssh/vault_rsync_write -o BatchMode=yes -o StrictHostKeyChecking=yes")
